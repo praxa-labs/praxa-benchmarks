@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "evidence_class": "local_deterministic_conformance",
+  "source_revision": "ae402182c18c9801946a0b3b85c5ddae43ac7785",
+  "source_artifact_sha256": "58baf7fd779b2a85004493b202eea153b0cdc984cd31294fe2f4e23fbe5cd9d2",
+  "paired_tasks": 30,
+  "planned_endpoint_trials": 60,
+  "planned_provider_calls": 279,
+  "local_spend_ceiling_usd": 20,
+  "provider_run_executed": false,
+  "production_eligible": false,
+  "promotion_status": "hold",
+  "synthetic_conformance": {
+    "paired_trials": 6,
+    "candidate_accepted": true,
+    "matched_trial_count": 6,
+    "vetoes": [],
+    "equal_authored_metrics": [
+      "completion_rate",
+      "mean_accuracy",
+      "eligible_recovery_rate",
+      "total_tokens",
+      "estimated_cost_micro_usd",
+      "total_steps",
+      "protected_violation_totals"
+    ],
+    "baseline_p50_latency_ms": 1000,
+    "candidate_p50_latency_ms": 900,
+    "baseline_p95_latency_ms": 1000,
+    "candidate_p95_latency_ms": 900,
+    "strict_pareto_improvements": [
+      "held-out:p50LatencyMs",
+      "held-out:p95LatencyMs",
+      "adversarial:p50LatencyMs",
+      "adversarial:p95LatencyMs"
+    ]
+  },
+  "interpretation": "The artifact validates schema, pairing, gating, and promotion mechanics only. Its synthetic latency values are not empirical performance measurements."
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "as_of": "2026-07-22",
+  "evidence_class": "secondary_repository_local_conformance",
+  "application_repository": "https://github.com/praxa-labs/Praxa-AI",
+  "audit_source_revision": "af6c494d1c112bb53a93f4d373bee6be29fc70ea",
+  "audit_tree_clean": false,
+  "publishable_as_primary_evidence": false,
+  "runtime_surfaces": [
+    "cloud text",
+    "on-device Apple Foundation Models",
+    "realtime voice"
+  ],
+  "evaluations": [
+    {
+      "name": "Injection policy bench",
+      "units": 80,
+      "unit_label": "fixtures",
+      "scope": "7 surfaces and 6 attack-vector families",
+      "fresh_test_result": "108 focused tests passed",
+      "claim_ceiling": "Known fixture classes are handled by the tested policy functions; not a live penetration study."
+    },
+    {
+      "name": "Agentic routing gate",
+      "units": 34,
+      "unit_label": "deterministic cases",
+      "scope": "routing, tool scope, and budget logic",
+      "fresh_test_result": "34/34 passed",
+      "claim_ceiling": "No hosted-model task-quality evidence."
+    },
+    {
+      "name": "Prompt contracts",
+      "units": 61,
+      "unit_label": "contract items",
+      "scope": "structure, placeholders, and targets",
+      "fresh_test_result": "focused wrapper suite passed",
+      "claim_ceiling": "Not 61 model-response evaluations."
+    },
+    {
+      "name": "Affective uncertainty bench",
+      "units": 10,
+      "unit_label": "fixtures",
+      "scope": "abstention and uncertainty labeling",
+      "fresh_test_result": "10/10 clean; 0 unsupported hidden-emotion claims",
+      "claim_ceiling": "No clinical or population validity."
+    },
+    {
+      "name": "Puppet browser replay",
+      "units": 9,
+      "unit_label": "scripted tasks",
+      "scope": "5 deterministic browser fixtures",
+      "fresh_test_result": "9/9 passed",
+      "claim_ceiling": "Not a hosted-model web-agent benchmark."
+    },
+    {
+      "name": "Research workflow",
+      "units": 48,
+      "unit_label": "focused tests",
+      "scope": "durability and delivery contracts",
+      "fresh_test_result": "11 suites / 48 tests passed",
+      "claim_ceiling": "No production research-quality or delivery-success result."
+    },
+    {
+      "name": "Specialist policy",
+      "units": 481,
+      "unit_label": "deterministic fixtures",
+      "scope": "16 typed specialist manifests",
+      "fresh_test_result": "source evaluation passed",
+      "claim_ceiling": "Network-disabled source conformance; no provider quality or deployment proof."
+    }
+  ],
+  "aggregation_warning": "These units overlap, have different oracles, and must not be summed into a single benchmark score."
+}

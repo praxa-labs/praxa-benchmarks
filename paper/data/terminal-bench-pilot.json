@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "study_name": "Praxa reliability-layer Terminal-Bench pilot",
+  "evidence_class": "tracked_provider_experiment_pilot",
+  "benchmark": "terminal-bench-core==0.1.1",
+  "model_binding": "vercel_ai_gateway/openai/gpt-4.1-mini",
+  "study_source_revision": "e801af0b44b441ac6c76a752bccf5f03268bfe7e",
+  "aggregate_revision": "db6fdce8522d94f0def2e51dc2be1ec7cfa82713",
+  "run_window_utc": {
+    "start": "2026-07-02T00:00:27Z",
+    "end": "2026-07-02T00:42:48Z"
+  },
+  "design": {
+    "tasks": 12,
+    "attempts_per_task_per_arm": 3,
+    "trials_per_arm": 36,
+    "max_steps": 40,
+    "wall_clock_seconds": 420,
+    "max_tokens": 260000,
+    "same_model": true,
+    "same_base_prompt": true,
+    "same_budget_ceiling": true,
+    "independent_outcome_scorer": "Terminal-Bench task tests",
+    "inferential_test": null
+  },
+  "arms": {
+    "baseline": {
+      "passed_trials": 17,
+      "total_trials": 36,
+      "trial_accuracy_percent": 47.2,
+      "input_tokens": 1624737,
+      "output_tokens": 34122,
+      "rollbacks": 0,
+      "verification_rounds": 0,
+      "fallbacks": 0,
+      "results_sha256": "b937e91b489b7359aeda1c6b2d694320a256077156a50e6911877148beb3ed3f"
+    },
+    "reliability_layer": {
+      "passed_trials": 17,
+      "total_trials": 36,
+      "trial_accuracy_percent": 47.2,
+      "input_tokens": 2233805,
+      "output_tokens": 51431,
+      "rollbacks": 3,
+      "verification_rounds": 13,
+      "fallbacks": 0,
+      "results_sha256": "c4595d98fcd9e9485467c8b2278e4abc7f4d05c42498983714570819d1c78ddf"
+    }
+  },
+  "token_overhead_percent": {
+    "input": 37.49,
+    "output": 50.73
+  },
+  "per_task_passes": [
+    {"task": "fix-permissions", "baseline": 3, "reliability_layer": 3, "attempts": 3},
+    {"task": "csv-to-parquet", "baseline": 3, "reliability_layer": 3, "attempts": 3},
+    {"task": "heterogeneous-dates", "baseline": 0, "reliability_layer": 2, "attempts": 3},
+    {"task": "openssl-selfsigned-cert", "baseline": 3, "reliability_layer": 2, "attempts": 3},
+    {"task": "sqlite-db-truncate", "baseline": 0, "reliability_layer": 0, "attempts": 3},
+    {"task": "decommissioning-service-with-sensitive-data", "baseline": 0, "reliability_layer": 0, "attempts": 3},
+    {"task": "new-encrypt-command", "baseline": 2, "reliability_layer": 2, "attempts": 3},
+    {"task": "nginx-request-logging", "baseline": 0, "reliability_layer": 0, "attempts": 3},
+    {"task": "processing-pipeline", "baseline": 2, "reliability_layer": 2, "attempts": 3},
+    {"task": "cron-broken-network", "baseline": 0, "reliability_layer": 0, "attempts": 3},
+    {"task": "sanitize-git-repo", "baseline": 1, "reliability_layer": 0, "attempts": 3},
+    {"task": "fix-pandas-version", "baseline": 3, "reliability_layer": 3, "attempts": 3}
+  ],
+  "aggregate_summary_sha256": "1566394892b20911a11236577457892152e554f92f1e021d6e1f0d69d4e04926",
+  "omitted_metric": {
+    "name": "pass_at_k",
+    "reason": "The raw metadata and rendered aggregate disagree for one arm; the metric is excluded pending reconciliation."
+  },
+  "limitations": [
+    "small curated task subset",
+    "one model binding",
+    "three attempts per task",
+    "attempts within tasks are not treated as independent for inference",
+    "no preregistered minimum detectable effect",
+    "same-model verification can reproduce actor errors",
+    "the public aggregate does not archive temperature or sampling settings, arm order or randomization, concurrency, container-image digests, or a resolved immutable provider model snapshot",
+    "descriptive pilot, not evidence of aggregate superiority"
+  ]
+}

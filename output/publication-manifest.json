@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "paper_title": "From Proposal to Proof: Praxa, an Evidence-Bound Harness for Governed AI Agent Utilization",
+  "author": "Stefan Creadore",
+  "affiliation": "Praxa Labs",
+  "publication_date": "2026-07-22",
+  "generated_at_utc": "2026-07-22T16:32:29+00:00",
+  "tools": {
+    "tectonic": "tectonic 0.15.0",
+    "pandoc": "pandoc 3.10"
+  },
+  "sources": {
+    "paper/main.tex": {
+      "sha256": "93b6e38d1a42dcb58a23f9fdebeec6dd4025cf728eaf64ba998f2a4ca657e076",
+      "bytes": 51761
+    },
+    "paper/references.bib": {
+      "sha256": "137582a38ff486193ec3ec3a45f03d24dc77c788173722f9f1e7abedf9c0fd5b",
+      "bytes": 9927
+    },
+    "paper/data/recursive-harness-conformance.json": {
+      "sha256": "74b8fc67e48a8d2b3c3d779ebe401c1ac036f5ea29a9842bba3f2aa21afd079c",
+      "bytes": 1325
+    },
+    "paper/data/terminal-bench-pilot.json": {
+      "sha256": "db4df5fe5e9d69dbe7a3ed6d572febe884eaa68a9ff0dd0ec058903efa6f0f6c",
+      "bytes": 3599
+    },
+    "paper/data/utilization-evidence.json": {
+      "sha256": "99bb94d94374ac0a4a421ca8f825cdb0f42a9af0cab8cebacf8481d201e7498a",
+      "bytes": 2668
+    },
+    "paper/data/validation-summary.json": {
+      "sha256": "ebb0a580470c75b89ff9c534ffb852577f011474c4374e1d7c82352366aec6b1",
+      "bytes": 2465
+    }
+  },
+  "artifacts": {
+    "output/pdf/praxa-harness-preprint.pdf": {
+      "sha256": "90faefdd6d15bdbf6e57ea6c24edb69ada65fc476df657288ebe7add226c2050",
+      "bytes": 258468
+    },
+    "output/doc/praxa-harness-preprint.docx": {
+      "sha256": "d6f899315ed98f40ce43323c3d48d4364b6d3deab974aacef14c635822c92c71",
+      "bytes": 171657
+    },
+    "output/arxiv/praxa-harness-arxiv-source.zip": {
+      "sha256": "b2481b9b9028f88b71f44a523f40b0198be5bb6549a68801dc8e27f84a3a68f7",
+      "bytes": 150371
+    }
+  }
+}
