@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 from pathlib import Path
 
 from docx import Document
@@ -165,7 +166,7 @@ def configure_sections(document: Document) -> None:
         footer = section.footer
         fp = footer.paragraphs[0]
         fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        prefix = fp.add_run("From Proposal to Proof  •  ")
+        prefix = fp.add_run("From Proposal to Verified Effect  •  ")
         prefix.font.name = "Aptos"
         prefix.font.size = Pt(8)
         prefix.font.color.rgb = GRAY
@@ -220,15 +221,18 @@ def normalize_paragraphs(document: Document) -> None:
 
 def finish(path: Path) -> None:
     document = Document(path)
+    publication_timestamp = datetime(2026, 7, 22, 12, 0, 0, tzinfo=timezone.utc)
     document.core_properties.title = (
-        "From Proposal to Proof: Praxa, an Evidence-Bound Harness for Governed AI Agent Utilization"
+        "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
     )
     document.core_properties.author = "Stefan Creadore"
-    document.core_properties.subject = "AI agent harness engineering validation and benchmark governance"
+    document.core_properties.subject = "AI agent execution governance, engineering validation, and benchmark methodology"
     document.core_properties.keywords = (
-        "AI agents, agent harness, governance, verification, provenance, benchmark evaluation"
+        "AI agents, agent harness, authorization, external-effect verification, reconciliation, benchmark evaluation"
     )
     document.core_properties.comments = "Praxa Labs preprint dated July 22, 2026"
+    document.core_properties.created = publication_timestamp
+    document.core_properties.modified = publication_timestamp
 
     configure_styles(document)
     configure_sections(document)

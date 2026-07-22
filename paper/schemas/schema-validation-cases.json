@@ -1,0 +1,48 @@
+{
+  "fixture_version": "1.1.0",
+  "test_only": true,
+  "cryptographic_scope": "Schema-shape plus deterministic database-lock relational validation. Generated ACTIVE, trial, and lock attestations use unmistakably synthetic bytes and are not cryptographically valid. Cryptographic projection is tested separately by attestation-test-vectors.json.",
+  "runner": "paper/schemas/validate_schema_fixtures.py",
+  "cases": [
+    {"id": "hold_manifest", "generator": "hold_manifest", "schema": "preregistration", "expected_valid": true},
+    {"id": "active_manifest_schema_only", "generator": "active_manifest", "schema": "preregistration", "expected_valid": true},
+    {"id": "active_governance_provider_schema_only", "generator": "active_governance_provider_manifest", "schema": "preregistration", "expected_valid": true},
+    {"id": "active_reliability_development_schema_only", "generator": "active_reliability_development_manifest", "schema": "preregistration", "expected_valid": true},
+    {"id": "active_reliability_confirmatory_schema_only", "generator": "active_reliability_confirmatory_manifest", "schema": "preregistration", "expected_valid": true},
+    {"id": "active_reliability_confirmatory_requires_power_audit", "generator": "active_reliability_confirmatory_missing_power", "schema": "preregistration", "expected_valid": false},
+    {"id": "active_reliability_development_requires_overlap_audit", "generator": "active_reliability_development_unbound_overlap", "schema": "preregistration", "expected_valid": false},
+    {"id": "active_manifest_unbound_registry", "generator": "active_manifest_unbound", "schema": "preregistration", "expected_valid": false},
+    {"id": "active_manifest_null_protocol_hash", "generator": "active_manifest_null_protocol_hash", "schema": "preregistration", "expected_valid": false},
+    {"id": "preregistration_records_executed_provider_run", "generator": "preregistration_executed", "schema": "preregistration", "expected_valid": false},
+    {"id": "duplicate_protocol_ids", "generator": "duplicate_protocol_ids", "schema": "preregistration", "expected_valid": false},
+    {"id": "gae_controlled_runtime_trial", "generator": "gae_runtime_trial", "schema": "trial", "expected_valid": true},
+    {"id": "tb21_controlled_provider_trial", "generator": "tb21_provider_trial", "schema": "trial", "expected_valid": true},
+    {"id": "gae_second_replacement", "generator": "gae_second_replacement", "schema": "trial", "expected_valid": false},
+    {"id": "tb21_third_replacement", "generator": "tb21_third_replacement", "schema": "trial", "expected_valid": false},
+    {"id": "runtime_trial_invokes_model", "generator": "runtime_model_invocation", "schema": "trial", "expected_valid": false},
+    {"id": "provider_trial_missing_actor_invocation", "generator": "provider_missing_actor_invocation", "schema": "trial", "expected_valid": false}
+    ,{"id": "tb_valid_trial_requires_scorer_artifact", "generator": "tb_missing_scorer_artifact", "schema": "trial", "expected_valid": false}
+    ,{"id": "tb_valid_trial_requires_recomputable_score", "generator": "tb_null_score", "schema": "trial", "expected_valid": false}
+    ,{"id": "gae_valid_trial_requires_recomputable_oracle", "generator": "gae_null_oracle", "schema": "trial", "expected_valid": false}
+    ,{"id": "tb_unregistered_arm_rejected", "generator": "tb_unregistered_arm", "schema": "trial", "expected_valid": false}
+    ,{"id": "gae_unregistered_arm_rejected", "generator": "gae_unregistered_arm", "schema": "trial", "expected_valid": false}
+    ,{"id": "original_cannot_use_replacement_phase", "generator": "original_replacement_phase", "schema": "trial", "expected_valid": false}
+    ,{"id": "replacement_requires_replacement_phase", "generator": "replacement_confirmatory_phase", "schema": "trial", "expected_valid": false}
+    ,{"id": "replacement_attempt_matches_lineage", "generator": "replacement_attempt_mismatch", "schema": "trial", "expected_valid": false}
+    ,{"id": "active_manifest_cannot_claim_unexecuted_provider_complete", "generator": "active_manifest_executed_lane", "schema": "preregistration", "expected_valid": false}
+    ,{"id": "active_manifest_rejects_unregistered_stage_arm", "generator": "active_manifest_unregistered_arm", "schema": "preregistration", "expected_valid": false}
+    ,{"id": "database_lock_schema_only", "generator": "database_lock_manifest", "schema": "database_lock", "expected_valid": true}
+    ,{"id": "database_lock_selected_record_requires_hash", "generator": "database_lock_missing_selected_hash", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_unresolved_cannot_authorize_confirmatory_analysis", "generator": "database_lock_unresolved_but_authorized", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_binds_protocol_to_stage", "generator": "database_lock_protocol_stage_mismatch", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_record_selected_once", "generator": "database_lock_duplicate_selected_record", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_rejects_all_r0_schedule_rewrite", "generator": "database_lock_all_r0", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_rejects_invented_slot", "generator": "database_lock_invented_slot", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_rejects_invented_replicate", "generator": "database_lock_invented_replicate", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_hashes_exact_schedule_content", "generator": "database_lock_wrong_schedule_hash", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_selected_hash_resolves_to_content", "generator": "database_lock_unbound_record_hash", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_model_usage_sums_reconcile", "generator": "database_lock_resource_sum_mismatch", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_replacement_numbers_are_unique", "generator": "database_lock_duplicate_replacement_number", "schema": "database_lock", "expected_valid": false}
+    ,{"id": "database_lock_corrections_have_single_successor", "generator": "database_lock_competing_corrections", "schema": "database_lock", "expected_valid": false}
+  ]
+}

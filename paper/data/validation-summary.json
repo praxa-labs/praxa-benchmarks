@@ -4,6 +4,9 @@
   "evidence_class": "repository_local_regression_baseline",
   "implementation_repository": "https://github.com/praxa-labs/praxa-harness",
   "implementation_visibility": "access-controlled",
+  "execution_custody": "author_run_project_environment",
+  "independently_reproduced": false,
+  "public_raw_test_reports": false,
   "source_revision": "69cacd7f5c01cec311aec05efa8e66edc7a117ca",
   "evidence_bundle_id": "b204c62cc2b77f1027a01e2efd8c36ba1883a21f199379f81f654ce6ac1a676f",
   "source_inventory_sha256": "bf5ece7b6372fe12abdfffc8c279ff686e9e52220943eda7c953c9fbdf3c2b9e",
@@ -71,6 +74,11 @@
     "production_graduated": false,
     "reason": "No trusted, fresh, live capability-cell promotion receipt was supplied."
   },
+  "public_evidence_limitations": [
+    "Raw Vitest, Workerd, and coverage-result reports are not present in the pinned source tree.",
+    "The committed source summary does not carry a run identifier, generation timestamp, execution-environment record, command transcript, per-test result transcript, duration, or trusted signature.",
+    "The test-evidence digest binds a normalized preimage that is not public."
+  ],
   "not_claimed": [
     "production deployment or runtime availability",
     "live provider, browser, voice, device, or cohort effects",

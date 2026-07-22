@@ -22,11 +22,16 @@ PDF_OUTPUT = ROOT / "output" / "pdf" / "praxa-harness-preprint.pdf"
 DOCX_OUTPUT = ROOT / "output" / "doc" / "praxa-harness-preprint.docx"
 ARXIV_OUTPUT = ROOT / "output" / "arxiv" / "praxa-harness-arxiv-source.zip"
 MANIFEST_OUTPUT = ROOT / "output" / "publication-manifest.json"
+PAPER_TITLE = "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
+REPRODUCIBILITY_TIMESTAMP = datetime(2026, 7, 22, 12, 0, 0, tzinfo=timezone.utc)
+REPRODUCIBILITY_EPOCH = int(REPRODUCIBILITY_TIMESTAMP.timestamp())
 
 
 def run(command: list[str], cwd: Path) -> None:
     print("+", " ".join(command))
-    subprocess.run(command, cwd=cwd, check=True)
+    environment = os.environ.copy()
+    environment["SOURCE_DATE_EPOCH"] = str(REPRODUCIBILITY_EPOCH)
+    subprocess.run(command, cwd=cwd, check=True, env=environment)
 
 
 def sha256(path: Path) -> str:
@@ -42,6 +47,48 @@ def version(command: list[str]) -> str:
     raw = result.stdout.splitlines()[0].strip()
     match = re.search(r"(?<![\d.])\d+(?:\.\d+){1,3}(?![\d.])", raw)
     return f"{Path(command[0]).name} {match.group(0)}" if match else raw
+
+
+def python_environment(executable: str, distributions: list[str]) -> dict:
+    script = """
+import importlib.metadata
+import json
+import platform
+import sys
+
+packages = json.loads(sys.argv[1])
+print(json.dumps({
+    "implementation": platform.python_implementation(),
+    "version": platform.python_version(),
+    "packages": {name: importlib.metadata.version(name) for name in packages},
+}))
+"""
+    result = subprocess.run(
+        [executable, "-c", script, json.dumps(distributions)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return json.loads(result.stdout)
+
+
+def figure_font_identity() -> dict:
+    script = """
+from matplotlib import font_manager
+print(font_manager.findfont("DejaVu Sans", fallback_to_default=False))
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    font_path = Path(result.stdout.strip()).resolve()
+    return {
+        "family": "DejaVu Sans",
+        "file": font_path.name,
+        "sha256": sha256(font_path),
+    }
 
 
 def build_pdf() -> None:
@@ -88,6 +135,28 @@ def build_docx() -> None:
     )
     docx_python = os.environ.get("PRAXA_DOCX_PYTHON", sys.executable)
     run([docx_python, str(PAPER / "scripts" / "finish_docx.py"), str(DOCX_OUTPUT)], ROOT)
+    normalize_docx_archive()
+
+
+def normalize_docx_archive() -> None:
+    """Rewrite OOXML container metadata so identical inputs yield identical bytes."""
+    normalized = DOCX_OUTPUT.with_suffix(".normalized.docx")
+    with zipfile.ZipFile(DOCX_OUTPUT, "r") as source, zipfile.ZipFile(
+        normalized,
+        "w",
+        compression=zipfile.ZIP_DEFLATED,
+        compresslevel=9,
+    ) as target:
+        for member in sorted(source.infolist(), key=lambda item: item.filename):
+            info = zipfile.ZipInfo(
+                member.filename,
+                date_time=(2026, 7, 22, 12, 0, 0),
+            )
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            target.writestr(info, source.read(member.filename))
+    os.replace(normalized, DOCX_OUTPUT)
 
 
 def archive_members() -> list[tuple[Path, str]]:
@@ -119,18 +188,38 @@ def write_manifest() -> None:
             "sha256": sha256(path),
             "bytes": path.stat().st_size,
         }
-    source_files = [PAPER / "main.tex", PAPER / "references.bib"]
-    source_files.extend(sorted((PAPER / "data").glob("*.json")))
+    source_files = [
+        ROOT / "README.md",
+        ROOT / "CITATION.cff",
+        PAPER / "README.md",
+        PAPER / "PIPELINE-IMPROVEMENT-ROADMAP.md",
+        PAPER / "main.tex",
+        PAPER / "references.bib",
+        PAPER / "requirements-publication.txt",
+        PAPER / "requirements-publication.lock.txt",
+    ]
+    for directory in (PAPER / "data", PAPER / "protocols", PAPER / "schemas", PAPER / "scripts"):
+        if directory.exists():
+            source_files.extend(sorted(path for path in directory.iterdir() if path.is_file()))
+    source_files.extend(sorted((PAPER / "figures").glob("*.pdf")))
+    docx_python = os.environ.get("PRAXA_DOCX_PYTHON", sys.executable)
     manifest = {
         "schema_version": "1.0",
-        "paper_title": "From Proposal to Proof: Praxa, an Evidence-Bound Harness for Governed AI Agent Utilization",
+        "paper_title": PAPER_TITLE,
         "author": "Stefan Creadore",
         "affiliation": "Praxa Labs",
         "publication_date": "2026-07-22",
-        "generated_at_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "reproducibility_epoch_utc": REPRODUCIBILITY_TIMESTAMP.isoformat(),
         "tools": {
             "tectonic": version(["tectonic", "--version"]),
             "pandoc": version(["pandoc", "--version"]),
+            "figure_and_validation_python": python_environment(
+                sys.executable,
+                ["matplotlib", "jsonschema", "cryptography"],
+            ),
+            "docx_python": python_environment(docx_python, ["python-docx"]),
+            "figure_font": figure_font_identity(),
+            "docx_requested_fonts": ["Aptos", "Aptos Display", "Menlo"],
         },
         "sources": {
             str(path.relative_to(ROOT)): {"sha256": sha256(path), "bytes": path.stat().st_size}

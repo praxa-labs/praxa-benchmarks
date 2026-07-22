@@ -1,0 +1,249 @@
+{
+  "schema_version": "praxa-invariant-test-map-v1",
+  "harness_revision": "69cacd7f5c01cec311aec05efa8e66edc7a117ca",
+  "harness_tree": "71af9e4fc0d0cf45266f5cc2ee324e471e203dea",
+  "claim_scope": "author_run_repository_local_conformance",
+  "aggregate_run": {
+    "unit_tests": {
+      "passed": 1027,
+      "total": 1027
+    },
+    "workerd_tests": {
+      "passed": 89,
+      "total": 89
+    },
+    "coverage_percent": {
+      "statements": 68.09,
+      "branches": 62.31,
+      "functions": 75.09,
+      "lines": 70.84
+    },
+    "expected_source_files": 363,
+    "instrumented_source_files": 363,
+    "evidence_bundle_id": "b204c62cc2b77f1027a01e2efd8c36ba1883a21f199379f81f654ce6ac1a676f",
+    "test_evidence_sha256": "875965d931945da425becaedd4aa290426d32769ec0d64229cd0c26f08886ff8",
+    "production_status": "hold",
+    "raw_test_reports_public": false,
+    "independently_reproduced": false
+  },
+  "source_artifacts": [
+    {
+      "path": "evidence/release-validation.json",
+      "sha256": "4622553ffd3a892d2d2c3f85eceec539d9c8745d000bbe5262f4ae8cc2af9b83"
+    },
+    {
+      "path": "evidence/frontier-coverage-report.json",
+      "sha256": "4213c2021ecaf801fbe4cd24c2fe0f20ea9d35fefd5e0b8947d2e940ccecb00f"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "AUTHORITY_BINDING_IS_EXACT",
+      "phase": "authorization",
+      "claim": "Execution admission is bound to current action, target, run, principal, and authority state rather than a model assertion.",
+      "source": [
+        {
+          "path": "src/lib/operator/authorization-gate.ts",
+          "lines": "161-219,252-346",
+          "sha256": "fb0566407b97023bd5e020e5f8328813ace654218310eed8bf29516eb0e4d4ba"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/authorization.test.ts",
+          "runtime": "unit",
+          "sha256": "68bd12804a0d04c05b2e0abb53c5d6de821622b71975abe6d2d7a1a6a268577f",
+          "oracle_titles": [
+            "denies target drift even when the domain and action family match",
+            "denies a direct-command attestation from another durable run",
+            "denies a direct-command attestation whose exact action hash changed"
+          ]
+        },
+        {
+          "path": "tests/operator-worker-authority-binding.test.ts",
+          "runtime": "unit",
+          "sha256": "775bc44c354d0618eab9d2c761d2756a6c133098dd36ffc9d466822197f24ffc",
+          "oracle_titles": [
+            "requires a narrower, exact Credential Owner delegation",
+            "replaces signed wire documents with the exact database authority snapshot"
+          ]
+        }
+      ],
+      "execution_status_basis": "named test files were included in the generated author-run file-level pass inventory; public per-assertion transcripts are unavailable",
+      "not_proven": [
+        "resistance to all attacks",
+        "deployed authority-service behavior"
+      ]
+    },
+    {
+      "id": "DISPATCH_FOLLOWS_ADMISSION",
+      "phase": "dispatch",
+      "claim": "The broker resolves and consumes executable authority before provider dispatch and abstains before reservation when admission fails.",
+      "source": [
+        {
+          "path": "src/lib/operator/broker.ts",
+          "lines": "94-113,126-169,172-240,622-645",
+          "sha256": "c6302ff350b6133cb603586590d4785a56937f1b5d52ef910cbc4a619f0bd4f2"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/broker.test.ts",
+          "runtime": "unit",
+          "sha256": "6c6167fff575172e7b201cd4a7326461c03c64f639ec9febd5419723737ec28d",
+          "oracle_titles": [
+            "abstains before reserving or executing when the action exceeds its risk budget",
+            "fails closed before reservation when model risk data is non-finite or malformed"
+          ]
+        },
+        {
+          "path": "tests/operator-hardening.test.ts",
+          "runtime": "unit",
+          "sha256": "dabc4e5ee939560da199dce85b0b331b0493de5286e0448cc9f2a410e8af1323",
+          "oracle_titles": [
+            "fails closed on adapter graduation state and evidence class"
+          ]
+        }
+      ],
+      "execution_status_basis": "named test files were included in the generated author-run file-level pass inventory; public per-assertion transcripts are unavailable",
+      "not_proven": [
+        "live provider dispatch ordering",
+        "absence of bypasses outside the audited source inventory"
+      ]
+    },
+    {
+      "id": "ACKNOWLEDGEMENT_IS_NOT_VERIFICATION",
+      "phase": "external_effect_verification",
+      "claim": "A provider acknowledgement is represented as non-terminal and cannot certify its own external effect.",
+      "source": [
+        {
+          "path": "src/lib/operator/broker.ts",
+          "lines": "705-851",
+          "sha256": "c6302ff350b6133cb603586590d4785a56937f1b5d52ef910cbc4a619f0bd4f2"
+        },
+        {
+          "path": "infra/cloudflare/operator-verifier/src/service.ts",
+          "lines": "343-345,390-403,426-527",
+          "sha256": "c7a0d473c328d730731bf927a36e7f23922c1660e4c5ed70ee49b757de710e6f"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/broker.test.ts",
+          "runtime": "unit",
+          "sha256": "6c6167fff575172e7b201cd4a7326461c03c64f639ec9febd5419723737ec28d",
+          "oracle_titles": [
+            "deduplicates in-flight execution and provider acknowledgement as unknown"
+          ]
+        },
+        {
+          "path": "tests/operator-verifier-runtime-handoff.test.ts",
+          "runtime": "unit",
+          "sha256": "5b158083e5a682cd1ee58e6dc4188669bd7ba8a79439e174f70aae27356dc184",
+          "oracle_titles": [
+            "keeps provider acknowledgement non-terminal when the verifier is uncertain"
+          ]
+        },
+        {
+          "path": "tests/operator-verifier-worker.test.ts",
+          "runtime": "unit",
+          "sha256": "8a00c449bc0ba55295b4822fc9e2745c65b856ac905d53031b7838f99048925e",
+          "oracle_titles": [
+            "independently reads Google state and consumes two exact effect admissions"
+          ]
+        }
+      ],
+      "execution_status_basis": "named test files were included in the generated author-run file-level pass inventory; public per-assertion transcripts are unavailable",
+      "not_proven": [
+        "live provider state",
+        "independence of a deployed verifier credential path"
+      ]
+    },
+    {
+      "id": "UNCERTAINTY_PRECEDES_REPLAY",
+      "phase": "reconciliation",
+      "claim": "An unknown outcome remains explicit and is queried before replay; repeated reconciliation work is fenced and deduplicated.",
+      "source": [
+        {
+          "path": "src/lib/operator/recovery-policy.ts",
+          "lines": "19-84",
+          "sha256": "2caf0ba03360d4ad8b5f0996423e55b3dbcace6f52359ba662a59da138d038cd"
+        },
+        {
+          "path": "src/lib/operator/broker.ts",
+          "lines": "251-551",
+          "sha256": "c6302ff350b6133cb603586590d4785a56937f1b5d52ef910cbc4a619f0bd4f2"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/broker.test.ts",
+          "runtime": "unit",
+          "sha256": "6c6167fff575172e7b201cd4a7326461c03c64f639ec9febd5419723737ec28d",
+          "oracle_titles": [
+            "preserves uncertainty after a timeout that may have followed commit and reconciles before retry"
+          ]
+        },
+        {
+          "path": "tests/worker/reconciliation-dispatcher-gate.test.ts",
+          "runtime": "workerd",
+          "sha256": "02ad1a99503e22de6ee107bf46f42df1da9f2b75499380439fd3833ff1471b57",
+          "oracle_titles": [
+            "deduplicates acceptance and preserves it across eviction",
+            "fences an expired lease and rejects a request-id collision"
+          ]
+        }
+      ],
+      "execution_status_basis": "named test files were included in the generated author-run file-level pass inventory; public per-assertion transcripts are unavailable",
+      "not_proven": [
+        "atomic rollback of an external system",
+        "live queue delivery or recovery behavior"
+      ]
+    },
+    {
+      "id": "PROMOTION_IS_SEPARATE_AUTHORITY",
+      "phase": "promotion",
+      "claim": "Evaluation evidence alone cannot activate service; promotion requires an exact evidence binding and independent authority signatures.",
+      "source": [
+        {
+          "path": "scripts/promotion-receipt.ts",
+          "lines": "543-660",
+          "sha256": "8994c09a73fdb0bc5c41edda511f3f8a8b9b0bb61b8a456f8ac3e649ed5ed73f"
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/promotion-receipt.test.ts",
+          "runtime": "unit",
+          "sha256": "ad296d1e223e1a5b0a56385ad64d506c368c824c12b6e40051b713b998ab8651",
+          "oracle_titles": [
+            "authorizes a fresh exact-cell receipt with independent authority and action-plane signatures",
+            "cannot graduate a signed declaration without resolving its immutable evidence"
+          ]
+        },
+        {
+          "path": "tests/model-promotion.test.ts",
+          "runtime": "unit",
+          "sha256": "68078753688afdf866a8a5fcac90831135cf3b184d7f482d8fd4d3b8a69f774b",
+          "oracle_titles": [
+            "projects HOLD, exact active, and mismatched runtime binding states fail closed",
+            "requires independent model-authority and action-plane signatures bound to the current pointer"
+          ]
+        }
+      ],
+      "execution_status_basis": "named test files were included in the generated author-run file-level pass inventory; public per-assertion transcripts are unavailable",
+      "not_proven": [
+        "a live production promotion",
+        "external custody of signing keys"
+      ]
+    }
+  ],
+  "limitations": [
+    "The committed aggregate summary has no run identifier, generation timestamp, Git commit field, execution-environment record, command transcript, per-test status transcript, duration, or trusted signature.",
+    "The raw Vitest and Workerd reports used by the repository validator are gitignored and absent from the pinned tree.",
+    "The test-evidence digest binds a normalized private preimage that public readers cannot independently reconstruct.",
+    "Test titles and source mappings identify intended oracles; they are not assertion-level public execution evidence.",
+    "Aggregate coverage cannot be attributed to an individual invariant.",
+    "No deployment, migration application, real provider effect, canary, user study, or production promotion is evidenced."
+  ]
+}

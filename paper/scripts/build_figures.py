@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
+from math import comb
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -22,6 +24,7 @@ RED = "#A23B3B"
 GRAY = "#65717C"
 LIGHT = "#EEF2F5"
 WHITE = "#FFFFFF"
+FIGURE_TIMESTAMP = datetime(2026, 7, 22, 12, 0, 0, tzinfo=timezone.utc)
 
 
 def load_json(name: str) -> dict:
@@ -30,8 +33,24 @@ def load_json(name: str) -> dict:
 
 def save(fig: plt.Figure, stem: str) -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIGURES / f"{stem}.png", dpi=220, bbox_inches="tight", facecolor=WHITE)
-    fig.savefig(FIGURES / f"{stem}.pdf", bbox_inches="tight", facecolor=WHITE)
+    fig.savefig(
+        FIGURES / f"{stem}.png",
+        dpi=220,
+        bbox_inches="tight",
+        facecolor=WHITE,
+        metadata={"Software": "Praxa publication build", "Creation Time": FIGURE_TIMESTAMP.isoformat()},
+    )
+    fig.savefig(
+        FIGURES / f"{stem}.pdf",
+        bbox_inches="tight",
+        facecolor=WHITE,
+        metadata={
+            "Creator": "Praxa publication build",
+            "Producer": "Matplotlib 3.9.4",
+            "CreationDate": FIGURE_TIMESTAMP,
+            "ModDate": FIGURE_TIMESTAMP,
+        },
+    )
     plt.close(fig)
 
 
@@ -44,21 +63,21 @@ def style_axes(ax: plt.Axes) -> None:
 
 
 def architecture() -> None:
-    fig, ax = plt.subplots(figsize=(12, 4.2))
+    fig, ax = plt.subplots(figsize=(12, 6.4))
     ax.set_xlim(0, 12)
-    ax.set_ylim(0, 4.2)
+    ax.set_ylim(0, 6.4)
     ax.axis("off")
 
     stages = [
         (0.35, "Model or\nclient", "proposes", BLUE),
-        (2.65, "Gateway", "normalizes", NAVY),
-        (4.95, "Policy and\nauthority", "authorizes", TEAL),
-        (7.25, "Broker and\nprovider", "executes", GOLD),
-        (9.55, "Verifier and\nreceipt", "establishes state", RED),
+        (2.65, "Gateway", "derives context", NAVY),
+        (4.95, "Policy and\nauthority", "admits or denies", TEAL),
+        (7.25, "Broker and\nprovider", "dispatches", GOLD),
+        (9.55, "Verifier and\nreconciler", "establishes effect", RED),
     ]
     for x, title, verb, color in stages:
         box = FancyBboxPatch(
-            (x, 1.65),
+            (x, 4.30),
             1.8,
             1.15,
             boxstyle="round,pad=0.035,rounding_size=0.08",
@@ -67,29 +86,62 @@ def architecture() -> None:
             linewidth=2.0,
         )
         ax.add_patch(box)
-        ax.text(x + 0.9, 2.28, title, ha="center", va="center", color=NAVY, fontsize=11, weight="bold")
-        ax.text(x + 0.9, 1.22, verb, ha="center", va="center", color=color, fontsize=9)
+        ax.text(x + 0.9, 5.05, title, ha="center", va="center", color=NAVY, fontsize=10.5, weight="bold")
+        ax.text(x + 0.9, 4.53, verb, ha="center", va="center", color=color, fontsize=8.2)
 
     for i in range(len(stages) - 1):
         start = stages[i][0] + 1.82
         end = stages[i + 1][0] - 0.03
         ax.add_patch(
-            FancyArrowPatch((start, 2.22), (end, 2.22), arrowstyle="-|>", mutation_scale=13, color=GRAY, linewidth=1.4)
+            FancyArrowPatch((start, 4.87), (end, 4.87), arrowstyle="-|>", mutation_scale=13, color=GRAY, linewidth=1.4)
         )
 
     ax.add_patch(
         FancyArrowPatch(
-            (10.45, 1.55),
-            (5.85, 1.55),
-            connectionstyle="arc3,rad=-0.28",
+            (10.45, 4.20),
+            (5.85, 4.20),
+            connectionstyle="arc3,rad=-0.23",
             arrowstyle="-|>",
             mutation_scale=13,
             color=RED,
             linewidth=1.4,
         )
     )
-    ax.text(8.15, 0.45, "evidence updates state; uncertainty or mismatch keeps the action on hold", ha="center", color=RED, fontsize=9)
-    ax.text(6, 3.75, "Public abstraction of the Praxa execution boundary", ha="center", color=NAVY, fontsize=15, weight="bold")
+    ax.text(8.15, 3.35, "read-back updates state; uncertainty or mismatch remains explicit", ha="center", color=RED, fontsize=8.8)
+    ax.text(6, 6.05, "Authority–effect chain", ha="center", color=NAVY, fontsize=15, weight="bold")
+
+    promotion = [
+        (0.75, "Candidate", "source + harness", BLUE),
+        (3.45, "Qualification evidence", "fixed context + digests", GOLD),
+        (6.15, "Independent review", "policy + decision principal", TEAL),
+        (8.85, "Serving pointer", "signed ACTIVE or HOLD", RED),
+    ]
+    for x, title, subtitle, color in promotion:
+        box = FancyBboxPatch(
+            (x, 0.82),
+            2.25,
+            1.05,
+            boxstyle="round,pad=0.035,rounding_size=0.07",
+            facecolor=WHITE,
+            edgecolor=color,
+            linewidth=1.8,
+        )
+        ax.add_patch(box)
+        ax.text(x + 1.125, 1.48, title, ha="center", va="center", color=NAVY, fontsize=9.5, weight="bold")
+        ax.text(x + 1.125, 1.12, subtitle, ha="center", va="center", color=GRAY, fontsize=7.8)
+    for i in range(len(promotion) - 1):
+        ax.add_patch(
+            FancyArrowPatch(
+                (promotion[i][0] + 2.27, 1.35),
+                (promotion[i + 1][0] - 0.03, 1.35),
+                arrowstyle="-|>",
+                mutation_scale=12,
+                color=GRAY,
+                linewidth=1.25,
+            )
+        )
+    ax.text(6, 2.55, "Qualification and serving authority remain a separate state machine", ha="center", color=NAVY, fontsize=11, weight="bold")
+    ax.text(6, 0.28, "A benchmark score cannot directly activate service.", ha="center", color=RED, fontsize=9.5, weight="bold")
     save(fig, "architecture")
 
 
@@ -142,16 +194,37 @@ def pilot_results() -> None:
     data = load_json("terminal-bench-pilot.json")
     baseline = data["arms"]["baseline"]
     reliable = data["arms"]["reliability_layer"]
+    rows = data["per_task_passes"]
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.8))
 
     ax = axes[0]
-    values = [baseline["trial_accuracy_percent"], reliable["trial_accuracy_percent"]]
-    bars = ax.bar(["Baseline", "Reliability layer"], values, color=[GRAY, TEAL], width=0.58)
-    for bar, value in zip(bars, values):
-        ax.text(bar.get_x() + bar.get_width() / 2, value + 1.5, f"{value:.1f}%\n(17/36)", ha="center", color=NAVY, fontsize=10)
-    ax.set_ylim(0, 60)
-    ax.set_ylabel("Trial accuracy")
-    ax.set_title("Terminal-Bench pilot outcome", color=NAVY, weight="bold")
+    ks = [1, 2, 3]
+
+    def pass_at_k(arm: str, k: int) -> float:
+        values = []
+        for row in rows:
+            successes = row[arm]
+            failures = 3 - successes
+            miss = comb(failures, k) if failures >= k else 0
+            values.append(1 - miss / comb(3, k))
+        return 100 * sum(values) / len(values)
+
+    baseline_pass = [pass_at_k("baseline", k) for k in ks]
+    reliable_pass = [pass_at_k("reliability_layer", k) for k in ks]
+    x = list(range(len(ks)))
+    width = 0.34
+    baseline_bars = ax.bar([i - width / 2 for i in x], baseline_pass, width, label="Baseline", color=GRAY)
+    reliable_bars = ax.bar([i + width / 2 for i in x], reliable_pass, width, label="Reliability layer", color=TEAL)
+    for bars in (baseline_bars, reliable_bars):
+        for bar in bars:
+            value = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, value + 1.2, f"{value:.1f}%", ha="center", color=NAVY, fontsize=8.5)
+    ax.set_xticks(x, ["pass@1", "pass@2", "pass@3"])
+    ax.set_ylim(0, 72)
+    ax.set_ylabel("Task-balanced estimate")
+    ax.set_title("Explicitly indexed pass@$k$", color=NAVY, weight="bold")
+    ax.text(1, 4.0, "3 parser-null trials/arm counted as non-passes", ha="center", color=RED, fontsize=8)
+    ax.legend(frameon=False, loc="upper left")
     style_axes(ax)
 
     ax = axes[1]
@@ -180,7 +253,7 @@ def pilot_results() -> None:
     ax.legend(frameon=False)
     style_axes(ax)
 
-    fig.suptitle("Descriptive pilot: no aggregate accuracy gain and higher token use", color=NAVY, weight="bold", y=1.02)
+    fig.suptitle("Descriptive pilot: no primary accuracy gain and higher token use", color=NAVY, weight="bold", y=1.02)
     fig.tight_layout()
     save(fig, "terminal-bench-pilot")
 
@@ -209,26 +282,56 @@ def task_deltas() -> None:
 
 
 def evidence_ladder() -> None:
-    fig, ax = plt.subplots(figsize=(10.5, 4.9))
-    ax.set_xlim(0, 10.5)
-    ax.set_ylim(0, 5)
+    fig, ax = plt.subplots(figsize=(11.8, 5.4))
+    ax.set_xlim(0, 11.8)
+    ax.set_ylim(0, 5.4)
     ax.axis("off")
-    levels = [
-        (0.5, 0.55, 2.1, 0.72, "1  Static contract", "schema, policy, inventory", BLUE, True),
-        (2.2, 1.45, 2.1, 0.72, "2  Local conformance", "tests, Workerd, coverage", TEAL, True),
-        (3.9, 2.35, 2.1, 0.72, "3  Controlled pilot", "tracked provider experiment", GOLD, True),
-        (5.6, 3.25, 2.1, 0.72, "4  Protected run", "fresh signed external evidence", RED, False),
-        (7.3, 4.15, 2.1, 0.72, "5  Production", "independent runtime observation", RED, False),
+
+    columns = [
+        (4.05, "Static\ncontract"),
+        (5.48, "Local\nconformance"),
+        (6.91, "Controlled\nexperiment"),
+        (8.34, "Protected\nqualification"),
+        (9.77, "Production\nobservation"),
     ]
-    for x, y, w, h, title, subtitle, color, observed in levels:
-        face = WHITE if observed else LIGHT
-        line = color if observed else "#9DA8B1"
-        box = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.03,rounding_size=0.06", facecolor=face, edgecolor=line, linewidth=1.8)
-        ax.add_patch(box)
-        ax.text(x + 0.12, y + 0.47, title, color=NAVY, fontsize=9.5, weight="bold", va="center")
-        ax.text(x + 0.12, y + 0.20, subtitle, color=GRAY, fontsize=8, va="center")
-        ax.text(x + w, y + h + 0.03, "AVAILABLE" if observed else "HOLD", color=color if observed else RED, fontsize=7, weight="bold", ha="right", va="bottom")
-    ax.text(5.25, 0.1, "Claims stop at the highest evidence class actually observed.", ha="center", color=NAVY, fontsize=12, weight="bold")
+    rows = [
+        (4.00, "Authority plane", "69cacd7", {0: (BLUE, "BOUND"), 1: (TEAL, "PASSED")}),
+        (3.18, "Reliability pilot", "e801af0", {2: (GOLD, "NULL")}),
+        (2.36, "Recursive gate", "synthetic fixture", {1: (TEAL, "MECHANICS")}),
+        (1.54, "Confirmatory studies", "frozen protocol", {0: (BLUE, "HOLD")}),
+        (0.72, "Deployed outcomes", "no study", {}),
+    ]
+
+    ax.text(0.35, 5.10, "Claim-specific evidence matrix", color=NAVY, fontsize=15, weight="bold")
+    ax.text(0.35, 4.72, "Evidence is bound to a named artifact and revision; it does not transfer between rows.", color=GRAY, fontsize=9.5)
+
+    for x, label in columns:
+        ax.text(x + 0.60, 4.55, label, ha="center", va="center", color=NAVY, fontsize=8.3, weight="bold")
+
+    for y, label, revision, observed in rows:
+        ax.text(0.38, y + 0.22, label, ha="left", va="center", color=NAVY, fontsize=9.4, weight="bold")
+        ax.text(2.36, y + 0.22, revision, ha="left", va="center", color=GRAY, fontsize=8.0)
+        for index, (x, _) in enumerate(columns):
+            box = FancyBboxPatch(
+                (x, y),
+                1.20,
+                0.45,
+                boxstyle="round,pad=0.02,rounding_size=0.04",
+                facecolor=LIGHT,
+                edgecolor="#C6CED5",
+                linewidth=0.9,
+            )
+            ax.add_patch(box)
+            if index in observed:
+                color, marker = observed[index]
+                box.set_facecolor(WHITE)
+                box.set_edgecolor(color)
+                box.set_linewidth(1.8)
+                ax.text(x + 0.60, y + 0.225, marker, ha="center", va="center", color=color, fontsize=7.5, weight="bold")
+            else:
+                ax.text(x + 0.60, y + 0.225, "—", ha="center", va="center", color="#9DA8B1", fontsize=9)
+
+    ax.text(5.9, 0.15, "No row reaches protected qualification or production observation.", ha="center", color=RED, fontsize=10.5, weight="bold")
     save(fig, "evidence-ladder")
 
 

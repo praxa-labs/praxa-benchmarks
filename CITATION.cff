@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this publication or its reviewed aggregate evidence, please cite it."
-title: "From Proposal to Proof: Praxa, an Evidence-Bound Harness for Governed AI Agent Utilization"
+title: "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
 type: dataset
 authors:
   - family-names: Creadore
     given-names: Stefan
     affiliation: Praxa Labs
 date-released: "2026-07-22"
-version: 1.0.0
+version: 1.1.0
 repository-code: "https://github.com/praxa-labs/praxa-benchmarks"
 url: "https://praxa.io"
 keywords:
@@ -23,7 +23,7 @@ preferred-citation:
     - family-names: Creadore
       given-names: Stefan
       affiliation: Praxa Labs
-  title: "From Proposal to Proof: Praxa, an Evidence-Bound Harness for Governed AI Agent Utilization"
+  title: "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
   year: 2026
   month: 7
-  url: "https://github.com/praxa-labs/praxa-benchmarks/tree/main/paper"
+  url: "https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.1.0"

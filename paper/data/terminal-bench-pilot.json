@@ -1,55 +1,239 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "study_name": "Praxa reliability-layer Terminal-Bench pilot",
   "evidence_class": "tracked_provider_experiment_pilot",
   "benchmark": "terminal-bench-core==0.1.1",
+  "software": {
+    "terminal_bench_runner": "0.2.18",
+    "litellm": "1.90.2",
+    "python_requirement": ">=3.12",
+    "observed_python_version": null
+  },
   "model_binding": "vercel_ai_gateway/openai/gpt-4.1-mini",
+  "resolved_immutable_provider_model_snapshot": null,
   "study_source_revision": "e801af0b44b441ac6c76a752bccf5f03268bfe7e",
   "aggregate_revision": "db6fdce8522d94f0def2e51dc2be1ec7cfa82713",
   "run_window_utc": {
-    "start": "2026-07-02T00:00:27Z",
-    "end": "2026-07-02T00:42:48Z"
+    "start": "2026-07-02T00:00:27.103161+00:00",
+    "end": "2026-07-02T00:42:48.324336+00:00",
+    "elapsed_seconds": 2541.221175
   },
   "design": {
     "tasks": 12,
     "attempts_per_task_per_arm": 3,
     "trials_per_arm": 36,
+    "task_set_fixed_before_final_run": true,
+    "sealed_holdout": false,
     "max_steps": 40,
-    "wall_clock_seconds": 420,
-    "max_tokens": 260000,
-    "same_model": true,
+    "configured_wall_clock_seconds": 420,
+    "global_agent_timeout_seconds": 600,
+    "configured_total_token_budget": 260000,
+    "token_budget_semantics": "The actor/planner loop checked accumulated charged tokens before admitting another action, so an admitted call could overshoot. Verifier calls were included in reported provider-token totals but were not fully charged to the loop budget at this revision; this was not a strict per-call ceiling.",
+    "temperature": 0.0,
+    "top_p": null,
+    "random_seed": null,
+    "reasoning_effort": null,
+    "llm_retries_per_model": 3,
+    "llm_request_timeout_seconds": 90,
+    "actor_completion_max_tokens": 1200,
+    "planner_completion_max_tokens": 900,
+    "verifier_completion_max_tokens": 500,
+    "verification_round_limit": 3,
+    "verification_reserve_steps": 2,
+    "rollback_failure_streak": 3,
+    "concurrent_trials": 3,
+    "arm_execution_order": [
+      "baseline",
+      "reliability_layer"
+    ],
+    "arm_order_randomized": false,
+    "arms_interleaved": false,
+    "attempts_concurrent_within_arm": true,
+    "baseline_no_rebuild": false,
+    "reliability_layer_no_rebuild": true,
+    "build_cache_parity": false,
+    "build_cache_interpretation": "The baseline permitted environment rebuild while the later reliability-layer arm used --no-rebuild. This arm-order/build-cache asymmetry is a potential execution confound and was not experimentally isolated.",
+    "same_recorded_model_binding": true,
+    "zero_recorded_fallbacks_both_arms": true,
+    "same_resolved_provider_model_snapshot": null,
     "same_base_prompt": true,
-    "same_budget_ceiling": true,
+    "same_configured_budget": true,
     "independent_outcome_scorer": "Terminal-Bench task tests",
     "inferential_test": null
   },
+  "outcome_taxonomy": {
+    "resolved": "is_resolved is true and parser_results is present; counted as success.",
+    "scored_unresolved": "is_resolved is false and parser_results is present with at least one failed task test; counted as failure.",
+    "scorer_null_parse_error": "is_resolved and parser_results are null and the runner records failure_mode=parse_error; not evaluable by the task scorer.",
+    "primary_estimand_handling": "Conservative intention-to-test: scorer-null trials remain in the denominator and count as unresolved.",
+    "sensitivity_handling": "Complete-case diagnostic: scorer-null trials are removed; a task with zero scorable trials is excluded from task-level pass@k. This is not an unbiased replacement estimand because missingness is task-clustered and may be outcome-dependent."
+  },
   "arms": {
     "baseline": {
+      "run_id": "study-final-baseline",
+      "run_uuid": "b19c9fb8-2afa-4f42-8575-68f0807dd155",
+      "agent_name": "rh-baseline",
+      "started_at_utc": "2026-07-02T00:00:27.103161+00:00",
+      "ended_at_utc": "2026-07-02T00:21:24.867782+00:00",
+      "elapsed_seconds": 1257.764621,
       "passed_trials": 17,
+      "scored_unresolved_trials": 16,
+      "scorer_null_parse_error_trials": 3,
       "total_trials": 36,
       "trial_accuracy_percent": 47.2,
+      "trial_accuracy_exact_percent": 47.2222222222,
+      "scored_only_accuracy_percent": 51.5151515152,
+      "pass_at_k_percent": {
+        "1": 47.22,
+        "2": 55.56,
+        "3": 58.33
+      },
+      "ordered_cumulative_any_success_percent": {
+        "1": 50.0,
+        "2": 58.33,
+        "3": 58.33
+      },
       "input_tokens": 1624737,
       "output_tokens": 34122,
+      "steps": 384,
       "rollbacks": 0,
       "verification_rounds": 0,
       "fallbacks": 0,
-      "results_sha256": "b937e91b489b7359aeda1c6b2d694320a256077156a50e6911877148beb3ed3f"
+      "trace_finished_trials": 34,
+      "trace_failure_modes": {
+        "none": 34,
+        "budget_exhausted": 2
+      },
+      "configured_fallback_models": [],
+      "results_sha256": "b937e91b489b7359aeda1c6b2d694320a256077156a50e6911877148beb3ed3f",
+      "run_metadata_sha256": "ddfe4cc74b1347d87e42e3954ef580445f1458f37bb10bf7b95e2a623fcd2240"
     },
     "reliability_layer": {
+      "run_id": "study-final-reliable",
+      "run_uuid": "41a303e8-1aa3-4eaf-ae8a-837fab63fe7c",
+      "agent_name": "rh-reliable",
+      "started_at_utc": "2026-07-02T00:21:29.811933+00:00",
+      "ended_at_utc": "2026-07-02T00:42:48.324336+00:00",
+      "elapsed_seconds": 1278.512403,
       "passed_trials": 17,
+      "scored_unresolved_trials": 16,
+      "scorer_null_parse_error_trials": 3,
       "total_trials": 36,
       "trial_accuracy_percent": 47.2,
+      "trial_accuracy_exact_percent": 47.2222222222,
+      "scored_only_accuracy_percent": 51.5151515152,
+      "pass_at_k_percent": {
+        "1": 47.22,
+        "2": 58.33,
+        "3": 58.33
+      },
+      "ordered_cumulative_any_success_percent": {
+        "1": 50.0,
+        "2": 58.33,
+        "3": 58.33
+      },
       "input_tokens": 2233805,
       "output_tokens": 51431,
-      "rollbacks": 3,
-      "verification_rounds": 13,
+      "steps": 457,
+      "rollbacks": 13,
+      "verification_rounds": 42,
       "fallbacks": 0,
-      "results_sha256": "c4595d98fcd9e9485467c8b2278e4abc7f4d05c42498983714570819d1c78ddf"
+      "trace_finished_trials": 35,
+      "trace_failure_modes": {
+        "none": 35,
+        "budget_exhausted": 1
+      },
+      "configured_fallback_models": [
+        "vercel_ai_gateway/anthropic/claude-3.5-haiku"
+      ],
+      "results_sha256": "c4595d98fcd9e9485467c8b2278e4abc7f4d05c42498983714570819d1c78ddf",
+      "run_metadata_sha256": "6fe0a845004c9bd701eeb720a12cad6bc7523f2ecb858d13b898292865382811"
     }
+  },
+  "pass_at_k": {
+    "definition": "For task i with n_i=3 observed attempts and c_i resolved attempts, pass@k is the task mean of 1 - C(n_i-c_i,k)/C(n_i,k). It is permutation-invariant and estimates the probability that at least one of k attempts resolves a task.",
+    "population": "All 12 tasks under conservative scorer-null-as-unresolved handling.",
+    "baseline_percent": {
+      "1": 47.22,
+      "2": 55.56,
+      "3": 58.33
+    },
+    "reliability_layer_percent": {
+      "1": 47.22,
+      "2": 58.33,
+      "3": 58.33
+    },
+    "ordered_attempt_label_diagnostic": "The separate ordered-cumulative diagnostic asks whether any of the first k numeric attempt labels resolved. Because attempts ran concurrently, numeric labels are not a temporal intervention sequence and this diagnostic is not the primary pass@k estimate."
+  },
+  "sensitivity_excluding_scorer_null": {
+    "excluded_task": "cron-broken-network",
+    "excluded_trials_per_arm": 3,
+    "remaining_tasks": 11,
+    "remaining_trials_per_arm": 33,
+    "baseline": {
+      "resolved_trials": 17,
+      "trial_accuracy_percent": 51.52,
+      "pass_at_k_percent": {
+        "1": 51.52,
+        "2": 60.61,
+        "3": 63.64
+      },
+      "input_tokens": 901131,
+      "output_tokens": 26923
+    },
+    "reliability_layer": {
+      "resolved_trials": 17,
+      "trial_accuracy_percent": 51.52,
+      "pass_at_k_percent": {
+        "1": 51.52,
+        "2": 63.64,
+        "3": 63.64
+      },
+      "input_tokens": 1479200,
+      "output_tokens": 44056
+    },
+    "token_overhead_percent": {
+      "input": 64.15,
+      "output": 63.64,
+      "total": 64.13
+    },
+    "interpretation": "The complete-case sensitivity leaves the two arms tied on trial accuracy and pass@1/pass@3; the reliability layer is 3.03 percentage points higher on pass@2. The exclusion is diagnostic only."
+  },
+  "scorer_null_audit": {
+    "task": "cron-broken-network",
+    "baseline_trials": 3,
+    "reliability_layer_trials": 3,
+    "raw_result_signature": {
+      "is_resolved": null,
+      "parser_results": null,
+      "failure_mode": "parse_error"
+    },
+    "test_log_signature": [
+      "sh: 1: DNS: not found",
+      "/tests/setup-uv-pytest.sh: line 18: uv: command not found",
+      "/tests/run-uv-pytest.sh: line 3: uv: command not found"
+    ],
+    "runner_log_signature": "No short test summary info found in the provided content. It's possible that the tests failed to run.",
+    "causal_limit": "The archived evidence establishes that the task tests did not produce a parseable score. Because verifier bootstrap depended on the task environment that the agent was supposed to repair, the archive cannot cleanly separate evaluator fragility from agent failure.",
+    "primary_handling": "counted unresolved",
+    "sensitivity_handling": "excluded"
+  },
+  "metric_reconciliation": {
+    "raw_run_metadata_pass_at_2_percent": {
+      "baseline": 55.56,
+      "reliability_layer": 58.33
+    },
+    "rendered_aggregate_generic_pass_at_k_percent": {
+      "baseline": 58.3,
+      "reliability_layer": 58.3
+    },
+    "resolution": "The values were not estimates of the same k. Raw run metadata stored combinatorial pass@2, whereas the rendered study aggregate recomputed solved-at-least-once across all three attempts, which is pass@3. Both are retained with explicit k labels.",
+    "legacy_trace_counter_error": "The rendered aggregate retained one reliability trace per task and therefore reported 3 rollbacks and 13 verification rounds. Summing all 36 trial traces yields 13 rollbacks and 42 verification rounds; the arm totals above use the all-trial sums."
   },
   "token_overhead_percent": {
     "input": 37.49,
-    "output": 50.73
+    "output": 50.73,
+    "total": 37.76
   },
   "per_task_passes": [
     {"task": "fix-permissions", "baseline": 3, "reliability_layer": 3, "attempts": 3},
@@ -61,23 +245,30 @@
     {"task": "new-encrypt-command", "baseline": 2, "reliability_layer": 2, "attempts": 3},
     {"task": "nginx-request-logging", "baseline": 0, "reliability_layer": 0, "attempts": 3},
     {"task": "processing-pipeline", "baseline": 2, "reliability_layer": 2, "attempts": 3},
-    {"task": "cron-broken-network", "baseline": 0, "reliability_layer": 0, "attempts": 3},
+    {"task": "cron-broken-network", "baseline": 0, "reliability_layer": 0, "attempts": 3, "scorer_null_trials_per_arm": 3},
     {"task": "sanitize-git-repo", "baseline": 1, "reliability_layer": 0, "attempts": 3},
     {"task": "fix-pandas-version", "baseline": 3, "reliability_layer": 3, "attempts": 3}
   ],
   "aggregate_summary_sha256": "1566394892b20911a11236577457892152e554f92f1e021d6e1f0d69d4e04926",
+  "config_sha256": "2c678d9f6dd745f0f70a693ff2201fb9c80a1779b7dfb4ddbb447b08ed3c77d1",
+  "integrity_audit_file": "pilot-integrity-audit.json",
   "omitted_metric": {
     "name": "pass_at_k",
-    "reason": "The raw metadata and rendered aggregate disagree for one arm; the metric is excluded pending reconciliation."
+    "status": "reinstated_after_reconciliation",
+    "reason": "The former mismatch was a k-labeling mismatch, not conflicting arithmetic: raw metadata was pass@2 and the rendered aggregate was pass@3."
   },
   "limitations": [
     "small curated task subset",
+    "the same task set and harness were used during iterative development, so this is not a sealed holdout",
     "one model binding",
     "three attempts per task",
+    "fixed sequential arm order without randomization or interleaving",
     "attempts within tasks are not treated as independent for inference",
-    "no preregistered minimum detectable effect",
+    "no preregistered minimum detectable effect or inferential test",
     "same-model verification can reproduce actor errors",
-    "the public aggregate does not archive temperature or sampling settings, arm order or randomization, concurrency, container-image digests, or a resolved immutable provider model snapshot",
+    "all six cron-broken-network outcomes were scorer-null parse errors; the conservative primary score counts them unresolved and the complete-case analysis is sensitivity only",
+    "the public aggregate does not archive top-p, task-image digests, actual Python and host versions, pricing, or a resolved immutable provider model snapshot",
+    "the configured token budget was a loop-admission guard rather than a strict per-call ceiling; verifier calls were not fully charged to that guard, and recorded totals exceeded 260,000 tokens in one baseline and two reliability-layer trials",
     "descriptive pilot, not evidence of aggregate superiority"
   ]
 }
