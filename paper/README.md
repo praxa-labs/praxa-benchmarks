@@ -11,10 +11,12 @@ aggregate evidence, and arXiv source archive are derived publication artifacts.
 | [`data/invariant-test-map.json`](data/invariant-test-map.json) | Authority-to-effect invariant, source, test, and oracle mapping | Author-run file-level evidence; raw per-test transcripts and independent reproduction are unavailable |
 | [`data/terminal-bench-pilot.json`](data/terminal-bench-pilot.json) | Redacted aggregate provider-study results | Descriptive pilot; no superiority claim |
 | [`data/pilot-integrity-audit.json`](data/pilot-integrity-audit.json) | Outcome taxonomy, pass@k reconciliation, trace-counter correction, and source hashes | Read-only audit of archived artifacts; no provider rerun |
-| [`data/recursive-harness-conformance.json`](data/recursive-harness-conformance.json) | Benchmark-gate protocol status | Synthetic mechanics only; provider run on hold |
+| [`data/recursive-harness-conformance.json`](data/recursive-harness-conformance.json) | Earlier deterministic benchmark-gate mechanics | Synthetic mechanics only; superseded as a provider-result artifact |
+| [`data/provider-specialist-run-history.json`](data/provider-specialist-run-history.json) | Redacted provider-backed development history, coordination-proxy comparison, gate contract, and pricing inputs | Resource-efficiency finding at matched observed conformance; post-debug, non-confirmatory, benchmark-only |
+| [`data/learning-loop-tool-selection.json`](data/learning-loop-tool-selection.json) | Deployed learning-loop source/configuration parity and inspected staged hybrid tool-selection evaluation | Functionality, candidate-stage compression, and low runtime-union precision; no production self-learning or outcome lift |
 | [`data/utilization-evidence.json`](data/utilization-evidence.json) | Secondary multi-runtime application audit | Dirty-tree source conformance; not primary publication evidence |
 | [`protocols/`](protocols) | Frozen prospective governance and Terminal-Bench 2.1 methods | Protocol evidence only; activation and all confirmatory outcomes remain HOLD |
-| [`schemas/`](schemas) | Trial-record, preregistration, signed database-lock, and content-bound reconciliation contracts | Exact supplied schedule/record reconciliation plus structural validation; artifact retrieval, custody, and signer trust remain separate |
+| [`schemas/`](schemas) | Trial-record, preregistration, signed database-lock, content-bound reconciliation, provider-history, and learning-loop evidence contracts | Exact supplied schedule/record reconciliation plus structural validation; artifact retrieval, custody, and signer trust remain separate |
 | [`PIPELINE-IMPROVEMENT-ROADMAP.md`](PIPELINE-IMPROVEMENT-ROADMAP.md) | Falsifiable engineering and evaluation program for a competitive agentic pipeline | Prospective plan; no new benchmark result |
 | [`figures/`](figures) | Deterministically generated plots and schematics | Quantitative plots derive from reviewed aggregates; architecture and evidence maps are labeled schematics |
 
@@ -62,6 +64,7 @@ From the repository root:
 - `output/pdf/praxa-harness-preprint.pdf`
 - `output/doc/praxa-harness-preprint.docx`
 - `output/arxiv/praxa-harness-arxiv-source.zip`
+- `output/publication-manifest.json`
 
 The arXiv archive contains only the canonical LaTeX source, bibliography, and
 publication figures. It is compiled again from the exact archive during
@@ -69,7 +72,7 @@ validation to detect missing or stale inputs. The publication manifest records
 the Python, Matplotlib, python-docx, jsonschema, cryptography, Tectonic, Pandoc,
 and figure-font identities used for the release build, and checksums the lock
 file and build scripts. Figure/PDF metadata, DOCX core and ZIP timestamps, and
-the arXiv ZIP timestamps use the fixed `2026-07-22T12:00:00Z` reproducibility
+the arXiv ZIP timestamps use the fixed `2026-07-23T12:00:00Z` revision reproducibility
 epoch, so repeated builds in the pinned environment are byte-identical.
 
 ## Reproduce the underlying measurements
@@ -79,7 +82,10 @@ and aggregate checks. Re-running the full implementation conformance suite needs
 authorized access to source revision
 `69cacd7f5c01cec311aec05efa8e66edc7a117ca`. Re-running the Terminal-Bench pilot
 also requires the benchmark containers and the documented model provider. No
-production credential or unredacted trace is included here.
+production credential or unredacted trace is included here. Re-running the
+provider-backed coordination-proxy comparison or hybrid tool-selection evaluation also
+requires access-controlled revision `705abdce8c7dbeddca7988be8740d03977565fee`,
+its fixed fixtures, and the bound provider/model environment.
 
 ## arXiv submission note
 

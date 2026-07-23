@@ -23,7 +23,7 @@ DOCX_OUTPUT = ROOT / "output" / "doc" / "praxa-harness-preprint.docx"
 ARXIV_OUTPUT = ROOT / "output" / "arxiv" / "praxa-harness-arxiv-source.zip"
 MANIFEST_OUTPUT = ROOT / "output" / "publication-manifest.json"
 PAPER_TITLE = "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
-REPRODUCIBILITY_TIMESTAMP = datetime(2026, 7, 22, 12, 0, 0, tzinfo=timezone.utc)
+REPRODUCIBILITY_TIMESTAMP = datetime(2026, 7, 23, 12, 0, 0, tzinfo=timezone.utc)
 REPRODUCIBILITY_EPOCH = int(REPRODUCIBILITY_TIMESTAMP.timestamp())
 
 
@@ -150,7 +150,7 @@ def normalize_docx_archive() -> None:
         for member in sorted(source.infolist(), key=lambda item: item.filename):
             info = zipfile.ZipInfo(
                 member.filename,
-                date_time=(2026, 7, 22, 12, 0, 0),
+                date_time=(2026, 7, 23, 12, 0, 0),
             )
             info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = 3
@@ -175,7 +175,7 @@ def build_arxiv_archive() -> None:
         ARXIV_OUTPUT.unlink()
     with zipfile.ZipFile(ARXIV_OUTPUT, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for source, archive_name in archive_members():
-            info = zipfile.ZipInfo(archive_name, date_time=(2026, 7, 22, 12, 0, 0))
+            info = zipfile.ZipInfo(archive_name, date_time=(2026, 7, 23, 12, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, source.read_bytes())
@@ -209,6 +209,8 @@ def write_manifest() -> None:
         "author": "Stefan Creadore",
         "affiliation": "Praxa Labs",
         "publication_date": "2026-07-22",
+        "revision_date": "2026-07-23",
+        "publication_version": "1.2.0",
         "reproducibility_epoch_utc": REPRODUCIBILITY_TIMESTAMP.isoformat(),
         "tools": {
             "tectonic": version(["tectonic", "--version"]),

@@ -1,0 +1,612 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:praxa:schemas:learning-loop-tool-selection:1.0.0",
+  "title": "Praxa learning-loop and hybrid tool-selection evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_class",
+    "as_of_utc",
+    "source_repository",
+    "source_repository_access",
+    "deployed_source_revision",
+    "deployment_observation",
+    "bounded_learning_paths",
+    "configuration_provenance",
+    "role_specific_configuration",
+    "runtime_reranker",
+    "hybrid_tool_selection_development_evaluation",
+    "overall_claim_boundary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "evidence_class": {
+      "const": "deployed_source_configuration_and_development_selection_evaluation"
+    },
+    "as_of_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_repository": {
+      "type": "string",
+      "format": "uri"
+    },
+    "source_repository_access": {
+      "const": "access_controlled"
+    },
+    "deployed_source_revision": {
+      "$ref": "#/$defs/sha40"
+    },
+    "deployment_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed_at_utc",
+        "method",
+        "workers",
+        "reported_revision_match",
+        "observation_scope",
+        "production_outcome_measurement"
+      ],
+      "properties": {
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workers": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "reported_revision"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reported_revision": {
+                "$ref": "#/$defs/sha40"
+              }
+            }
+          }
+        },
+        "reported_revision_match": {
+          "type": "boolean"
+        },
+        "observation_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "production_outcome_measurement": {
+          "type": "boolean"
+        }
+      }
+    },
+    "bounded_learning_paths": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "configuration",
+          "source_path",
+          "source_sha256",
+          "functionality",
+          "outcome_measurement_available"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "configuration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "functionality": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome_measurement_available": {
+            "type": "boolean"
+          },
+          "implementation_caveat": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "configuration_provenance": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "role_specific_configuration": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "worker",
+          "reported_revision",
+          "enabled_learning_paths",
+          "runtime_invocation_observed",
+          "runtime_completion_observed"
+        ],
+        "properties": {
+          "worker": {
+            "enum": [
+              "mozi-app",
+              "mozi-chat",
+              "mozi-ai"
+            ]
+          },
+          "reported_revision": {
+            "$ref": "#/$defs/sha40"
+          },
+          "enabled_learning_paths": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "negative_outcome_reflection",
+                "memory_recall_accounting",
+                "memory_concept_compilation",
+                "tool_health_feedback"
+              ]
+            }
+          },
+          "runtime_invocation_observed": {
+            "const": false
+          },
+          "runtime_completion_observed": {
+            "const": false
+          }
+        }
+      }
+    },
+    "runtime_reranker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_path",
+        "source_sha256",
+        "fallback_chain",
+        "fail_open",
+        "isolated_quality_ab_available"
+      ],
+      "properties": {
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "fallback_chain": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fail_open": {
+          "type": "boolean"
+        },
+        "isolated_quality_ab_available": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hybrid_tool_selection_development_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_lane",
+        "confirmatory",
+        "status",
+        "source_ci_run_id",
+        "comparison_scope",
+        "embedding_provider",
+        "embedding_model",
+        "pooling",
+        "dimensions",
+        "catalog_tools",
+        "cases",
+        "required_tool_observations",
+        "families",
+        "calibration_cases",
+        "inspected_holdout_cases",
+        "metric_aggregation",
+        "reported_decimal_places",
+        "stage_definitions",
+        "policy",
+        "prior_candidate_stage_holdout",
+        "configured_candidate_stage_holdout",
+        "prior_runtime_union_holdout",
+        "configured_runtime_union_holdout",
+        "confidence_diagnostics",
+        "provenance",
+        "claim_boundary"
+      ],
+      "properties": {
+        "evidence_lane": {
+          "const": "development_only"
+        },
+        "confirmatory": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "insufficient_evidence",
+            "qualified",
+            "rejected"
+          ]
+        },
+        "source_ci_run_id": {
+          "const": 29981583432
+        },
+        "comparison_scope": {
+          "const": "descriptive_same_stage"
+        },
+        "embedding_provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "embedding_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pooling": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimensions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "catalog_tools": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "required_tool_observations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "families": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "calibration_cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "inspected_holdout_cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "metric_aggregation": {
+          "const": "macro_average_over_cases"
+        },
+        "reported_decimal_places": {
+          "const": 3
+        },
+        "stage_definitions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidate_stage",
+            "runtime_union_stage"
+          ],
+          "properties": {
+            "candidate_stage": {
+              "type": "string",
+              "minLength": 1
+            },
+            "runtime_union_stage": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "top_k",
+            "minimum_cosine_score",
+            "maximum_score_drop"
+          ],
+          "properties": {
+            "top_k": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minimum_cosine_score": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "maximum_score_drop": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "prior_candidate_stage_holdout": {
+          "$ref": "#/$defs/candidateStageMetrics"
+        },
+        "configured_candidate_stage_holdout": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/candidateStageMetrics"
+            },
+            {
+              "type": "object",
+              "required": [
+                "complete_case_regressions"
+              ],
+              "properties": {
+                "complete_case_regressions": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "prior_runtime_union_holdout": {
+          "$ref": "#/$defs/runtimeUnionMetrics"
+        },
+        "configured_runtime_union_holdout": {
+          "$ref": "#/$defs/runtimeUnionMetrics"
+        },
+        "confidence_diagnostics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "diagnostic_scope_cases",
+            "top1_successes",
+            "top1_trials",
+            "complete_case_recall_successes",
+            "complete_case_recall_trials",
+            "missed_requests",
+            "missed_request_trials",
+            "one_sided_alpha",
+            "top1_and_complete_case_recall_lower_bound",
+            "missed_request_rate_upper_bound",
+            "target_recall_lower_bound",
+            "target_missed_request_rate_upper_bound",
+            "minimum_independent_zero_error_cases_global",
+            "minimum_independent_zero_error_cases_per_reported_family",
+            "multiplicity_adjustment",
+            "simultaneous_familywise_guarantee",
+            "familywise_interpretation"
+          ],
+          "properties": {
+            "diagnostic_scope_cases": {
+              "const": 114
+            },
+            "top1_successes": {
+              "const": 114
+            },
+            "top1_trials": {
+              "const": 114
+            },
+            "complete_case_recall_successes": {
+              "const": 114
+            },
+            "complete_case_recall_trials": {
+              "const": 114
+            },
+            "missed_requests": {
+              "const": 0
+            },
+            "missed_request_trials": {
+              "const": 114
+            },
+            "one_sided_alpha": {
+              "const": 0.05
+            },
+            "top1_and_complete_case_recall_lower_bound": {
+              "$ref": "#/$defs/rate"
+            },
+            "missed_request_rate_upper_bound": {
+              "$ref": "#/$defs/rate"
+            },
+            "target_recall_lower_bound": {
+              "const": 0.99
+            },
+            "target_missed_request_rate_upper_bound": {
+              "const": 0.01
+            },
+            "minimum_independent_zero_error_cases_global": {
+              "const": 299
+            },
+            "minimum_independent_zero_error_cases_per_reported_family": {
+              "const": 299
+            },
+            "multiplicity_adjustment": {
+              "const": "none"
+            },
+            "simultaneous_familywise_guarantee": {
+              "const": false
+            },
+            "familywise_interpretation": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rankings_path",
+            "rankings_sha256",
+            "cases_path",
+            "cases_sha256",
+            "calibration_gate_path",
+            "calibration_gate_sha256",
+            "selector_bundle_sha256"
+          ],
+          "properties": {
+            "rankings_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rankings_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "cases_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cases_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "calibration_gate_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "calibration_gate_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "selector_bundle_sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "claim_boundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "overall_claim_boundary": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "sha40": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "candidateStageMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "top1_accuracy",
+        "required_tool_recall",
+        "missed_request_rate",
+        "macro_precision",
+        "macro_f1",
+        "average_candidates"
+      ],
+      "properties": {
+        "top1_accuracy": {
+          "$ref": "#/$defs/rate"
+        },
+        "required_tool_recall": {
+          "$ref": "#/$defs/rate"
+        },
+        "missed_request_rate": {
+          "$ref": "#/$defs/rate"
+        },
+        "macro_precision": {
+          "$ref": "#/$defs/rate"
+        },
+        "macro_f1": {
+          "$ref": "#/$defs/rate"
+        },
+        "average_candidates": {
+          "type": "number",
+          "minimum": 0
+        },
+        "complete_case_regressions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "runtimeUnionMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_tool_recall",
+        "missed_request_rate",
+        "macro_precision",
+        "macro_f1"
+      ],
+      "properties": {
+        "required_tool_recall": {
+          "$ref": "#/$defs/rate"
+        },
+        "missed_request_rate": {
+          "$ref": "#/$defs/rate"
+        },
+        "macro_precision": {
+          "$ref": "#/$defs/rate"
+        },
+        "macro_f1": {
+          "$ref": "#/$defs/rate"
+        }
+      }
+    }
+  }
+}

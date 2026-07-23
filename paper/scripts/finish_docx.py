@@ -155,7 +155,7 @@ def configure_sections(document: Document) -> None:
 
         header = section.header
         hp = header.paragraphs[0]
-        hp.text = "PRAXA LABS  •  PREPRINT  •  JULY 22, 2026"
+        hp.text = "PRAXA LABS  •  PREPRINT  •  JULY 22, 2026  •  REVISED JULY 23, 2026"
         hp.alignment = WD_ALIGN_PARAGRAPH.CENTER
         for run in hp.runs:
             run.font.name = "Aptos"
@@ -221,7 +221,7 @@ def normalize_paragraphs(document: Document) -> None:
 
 def finish(path: Path) -> None:
     document = Document(path)
-    publication_timestamp = datetime(2026, 7, 22, 12, 0, 0, tzinfo=timezone.utc)
+    publication_timestamp = datetime(2026, 7, 23, 12, 0, 0, tzinfo=timezone.utc)
     document.core_properties.title = (
         "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
     )
@@ -230,7 +230,7 @@ def finish(path: Path) -> None:
     document.core_properties.keywords = (
         "AI agents, agent harness, authorization, external-effect verification, reconciliation, benchmark evaluation"
     )
-    document.core_properties.comments = "Praxa Labs preprint dated July 22, 2026"
+    document.core_properties.comments = "Praxa Labs preprint dated July 22, 2026; revised July 23, 2026"
     document.core_properties.created = publication_timestamp
     document.core_properties.modified = publication_timestamp
 

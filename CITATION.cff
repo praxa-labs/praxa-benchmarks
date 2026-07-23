@@ -6,8 +6,8 @@ authors:
   - family-names: Creadore
     given-names: Stefan
     affiliation: Praxa Labs
-date-released: "2026-07-22"
-version: 1.1.0
+date-released: "2026-07-23"
+version: 1.2.0
 repository-code: "https://github.com/praxa-labs/praxa-benchmarks"
 url: "https://praxa.io"
 keywords:
@@ -26,4 +26,4 @@ preferred-citation:
   title: "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
   year: 2026
   month: 7
-  url: "https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.1.0"
+  url: "https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.2.0"

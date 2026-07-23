@@ -8,6 +8,9 @@
   "planned_provider_calls": 279,
   "local_spend_ceiling_usd": 20,
   "provider_run_executed": false,
+  "provider_run_scope": "this deterministic synthetic artifact only",
+  "superseded_protocol": true,
+  "related_provider_evidence_path": "paper/data/provider-specialist-run-history.json",
   "production_eligible": false,
   "promotion_status": "hold",
   "synthetic_conformance": {

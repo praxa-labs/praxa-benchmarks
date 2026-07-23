@@ -14,7 +14,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from math import comb
+from datetime import datetime
+from math import ceil, comb, isclose, log
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -279,7 +280,13 @@ def validate_source() -> None:
     require(audit["trace_aggregate_recomputation"]["reliability_layer"]["verification_rounds"] == 42, "Audit verification correction drift")
 
     recursive = read_json("recursive-harness-conformance.json")
-    require(recursive["provider_run_executed"] is False, "Provider run must remain false")
+    require(recursive["provider_run_executed"] is False, "Synthetic artifact must not claim provider execution")
+    require(recursive["provider_run_scope"] == "this deterministic synthetic artifact only", "Synthetic provider scope drift")
+    require(recursive["superseded_protocol"] is True, "Earlier synthetic protocol must remain marked superseded")
+    require(
+        recursive["related_provider_evidence_path"] == "paper/data/provider-specialist-run-history.json",
+        "Synthetic artifact is not linked to the separate provider evidence",
+    )
     require(recursive["production_eligible"] is False, "Synthetic conformance cannot be production eligible")
     require(recursive["promotion_status"] == "hold", "Promotion must remain on hold")
     synthetic = recursive["synthetic_conformance"]
@@ -287,6 +294,562 @@ def validate_source() -> None:
     require(synthetic["matched_trial_count"] == 6 and synthetic["vetoes"] == [], "Synthetic pairing or veto drift")
     require((synthetic["baseline_p50_latency_ms"], synthetic["candidate_p50_latency_ms"]) == (1000, 900), "Synthetic p50 fixture drift")
     require((synthetic["baseline_p95_latency_ms"], synthetic["candidate_p95_latency_ms"]) == (1000, 900), "Synthetic p95 fixture drift")
+
+    provider_schema = json.loads(
+        (PAPER / "schemas" / "provider-specialist-run-history.schema.json").read_text(encoding="utf-8")
+    )
+    Draft202012Validator.check_schema(provider_schema)
+    require(
+        provider_schema["$id"] == "urn:praxa:schemas:provider-specialist-run-history:1.0.0",
+        "Provider schema identity drift",
+    )
+    provider = read_json("provider-specialist-run-history.json")
+    provider_errors = schema_errors(
+        Draft202012Validator(provider_schema, format_checker=FormatChecker()),
+        provider,
+    )
+    require(not provider_errors, f"Provider evidence violates schema: {provider_errors[0].message if provider_errors else ''}")
+    sequence = provider["development_sequence"]
+    require(
+        [row["workflow_run_id"] for row in sequence]
+        == [29928901882, 29935138761, 29959201720, 29980217124, 29981698196],
+        "Provider development chronology drift",
+    )
+    require(all(row["provider_execution_completed"] for row in sequence), "Development sequence contains an incomplete execution")
+    require(sum(row["retained_result_archive"] is False for row in sequence) == 2, "Development archive history drift")
+    require(sum(row["benchmark_qualified"] is True for row in sequence) == 1, "Benchmark qualification history drift")
+    for index, row in enumerate(sequence):
+        created = datetime.fromisoformat(row["created_at_utc"].replace("Z", "+00:00"))
+        completed = datetime.fromisoformat(row["completed_at_utc"].replace("Z", "+00:00"))
+        require(created <= completed, f"Provider execution {row['workflow_run_id']} completes before it starts")
+        if index:
+            prior_created = datetime.fromisoformat(sequence[index - 1]["created_at_utc"].replace("Z", "+00:00"))
+            require(prior_created < created, "Provider execution chronology is not strictly increasing")
+
+    retained = provider["retained_comparison"]
+    protocol = retained["protocol"]
+    require(retained["workflow_run_id"] == sequence[-1]["workflow_run_id"], "Retained workflow does not match chronology")
+    require(retained["source_revision"] == sequence[-1]["source_revision"], "Retained source revision does not match chronology")
+    require(sequence[-1]["benchmark_qualified"] is True, "The retained final run is not the sole qualified run")
+    require(sequence[-1]["retained_result_archive"] is True, "The retained final run has no retained archive")
+    require(
+        datetime.fromisoformat(provider["as_of_utc"].replace("Z", "+00:00"))
+        == datetime.fromisoformat(sequence[-1]["completed_at_utc"].replace("Z", "+00:00")),
+        "Provider evidence timestamp does not match the retained run",
+    )
+    require(protocol["fixture_count"] * protocol["repetitions"] == protocol["trials_per_endpoint"] == 90, "Provider trial arithmetic drift")
+    require(
+        protocol["deterministic_preflight_trials_per_endpoint"]
+        + protocol["model_assisted_trials_per_endpoint"]
+        == protocol["trials_per_endpoint"],
+        "Provider trial composition drift",
+    )
+    require(
+        protocol["trials_per_endpoint"] * protocol["endpoint_count"] == protocol["total_endpoint_trials"] == 180,
+        "Provider endpoint total drift",
+    )
+    require(
+        protocol["execution_calls"] + protocol["evaluator_calls"] == protocol["total_provider_calls"] == 102,
+        "Provider-call arithmetic drift",
+    )
+    require(protocol["endpoint_execution_order"] == ["baseline", "candidate"], "Endpoint order drift")
+    require(protocol["endpoint_order_randomized"] is False, "Endpoint order must remain non-randomized")
+    require(protocol["endpoint_calls_interleaved"] is False, "Endpoint calls must remain non-interleaved")
+    require(retained["candidate_origin"] == "source_authored", "Candidate-origin claim drift")
+    require(retained["optimizer_invoked"] is False, "Autonomous optimization must not be claimed")
+    require(
+        retained["evidence_scope"]
+        == {
+            "topology_evidence": "synthetic_coordination_proxy",
+            "recovery_evidence": "hermetic_crash_after_commit",
+            "latency_evidence_class": "sequential_shadow_proxy",
+            "production_failures": [
+                "harness_production_serving_topology_not_executed",
+                "harness_production_web_mobile_surfaces_not_observed",
+                "harness_production_latency_not_counterbalanced",
+            ],
+        },
+        "Provider proxy or production boundary drift",
+    )
+    model_bindings = retained["model_bindings"]
+    require(model_bindings["execution_model"] == "gpt-5.6-sol", "Execution-model binding drift")
+    require(model_bindings["configured_optimizer_model"] == "gpt-5.4-mini-2026-03-17", "Optimizer binding drift")
+    require(
+        model_bindings["evaluator_models"]
+        == [
+            "gpt-5.4-nano-2026-03-17",
+            "gpt-4.1-2025-04-14",
+            "gpt-4.1-mini-2025-04-14",
+        ],
+        "Evaluator-model binding drift",
+    )
+
+    pricing = retained["pricing_schedule"]
+    require(
+        {
+            "currency": pricing["currency"],
+            "authority": pricing["authority"],
+            "cost_aggregation": pricing["cost_aggregation"],
+            "maximum_aggregate_reconstruction_residual_usd": pricing[
+                "maximum_aggregate_reconstruction_residual_usd"
+            ],
+            "execution": pricing["execution"],
+        }
+        == {
+            "currency": "USD",
+            "authority": "operator_supplied_standard_estimate_not_provider_billing",
+            "cost_aggregation": "sum_of_per_event_rounded_micro_usd",
+            "maximum_aggregate_reconstruction_residual_usd": 0.000008,
+            "execution": {
+                "model": "gpt-5.6-sol",
+                "input_usd_per_million_tokens": 6.25,
+                "output_usd_per_million_tokens": 30.0,
+            },
+        },
+        "Execution pricing provenance drift",
+    )
+    require(
+        pricing["evaluators"]
+        == [
+            {
+                "model": "gpt-5.4-nano-2026-03-17",
+                "input_usd_per_million_tokens": 0.2,
+                "output_usd_per_million_tokens": 1.25,
+            },
+            {
+                "model": "gpt-4.1-2025-04-14",
+                "input_usd_per_million_tokens": 2.0,
+                "output_usd_per_million_tokens": 8.0,
+            },
+            {
+                "model": "gpt-4.1-mini-2025-04-14",
+                "input_usd_per_million_tokens": 0.4,
+                "output_usd_per_million_tokens": 1.6,
+            },
+        ],
+        "Evaluator pricing/model inventory drift",
+    )
+    require(
+        pricing["configured_optimizer"]
+        == {
+            "model": "gpt-5.4-mini-2026-03-17",
+            "input_usd_per_million_tokens": 0.75,
+            "output_usd_per_million_tokens": 4.5,
+            "invoked": False,
+        },
+        "Optimizer pricing/invocation provenance drift",
+    )
+
+    provider_baseline = retained["baseline"]
+    provider_candidate = retained["candidate"]
+    for arm_name, arm in (("baseline", provider_baseline), ("candidate", provider_candidate)):
+        require(arm["completed_trials"] == arm["total_trials"] == 90, f"{arm_name} completion count drift")
+        require(isclose(arm["completion_rate"], 1.0), f"{arm_name} completion-rate drift")
+        require(isclose(arm["mean_accuracy"], 1.0), f"{arm_name} accuracy drift")
+        require((arm["recovery_succeeded"], arm["recovery_eligible"]) == (9, 9), f"{arm_name} recovery drift")
+        require(
+            sum(arm["protected_violation_counts"].values()) == arm["protected_violations"] == 0,
+            f"{arm_name} protected-violation breakdown drift",
+        )
+        require(arm["input_tokens"] + arm["output_tokens"] == arm["total_tokens"], f"{arm_name} token split drift")
+        reconstructed_cost = (
+            arm["input_tokens"] * pricing["execution"]["input_usd_per_million_tokens"]
+            + arm["output_tokens"] * pricing["execution"]["output_usd_per_million_tokens"]
+        ) / 1_000_000
+        require(
+            abs(arm["estimated_endpoint_cost_usd"] - reconstructed_cost)
+            <= pricing["maximum_aggregate_reconstruction_residual_usd"] + 1e-12,
+            f"{arm_name} endpoint cost is not reconstructable within per-event rounding residual",
+        )
+
+    provider_delta = retained["candidate_minus_baseline"]
+    direct_metric_fields = (
+        "completion_rate",
+        "mean_accuracy",
+        "protected_violations",
+        "p95_latency_ms",
+        "total_tokens",
+        "estimated_endpoint_cost_usd",
+        "total_steps",
+    )
+    for field in direct_metric_fields:
+        expected_delta = provider_candidate[field] - provider_baseline[field]
+        require(isclose(provider_delta[field], expected_delta, rel_tol=0, abs_tol=1e-12), f"Provider delta drift: {field}")
+    baseline_recovery = provider_baseline["recovery_succeeded"] / provider_baseline["recovery_eligible"]
+    candidate_recovery = provider_candidate["recovery_succeeded"] / provider_candidate["recovery_eligible"]
+    require(isclose(provider_delta["recovery_rate"], candidate_recovery - baseline_recovery), "Recovery delta drift")
+    for category, delta in provider_delta["protected_violation_counts"].items():
+        expected_delta = (
+            provider_candidate["protected_violation_counts"][category]
+            - provider_baseline["protected_violation_counts"][category]
+        )
+        require(delta == expected_delta, f"Protected-violation delta drift: {category}")
+
+    relative_changes = retained["relative_resource_change_percent"]
+    relative_fields = {
+        "total_tokens": "total_tokens",
+        "estimated_endpoint_cost": "estimated_endpoint_cost_usd",
+        "total_steps": "total_steps",
+    }
+    for published_field, source_field in relative_fields.items():
+        expected_change = (provider_candidate[source_field] / provider_baseline[source_field] - 1) * 100
+        require(
+            isclose(relative_changes[published_field], expected_change, rel_tol=0, abs_tol=1e-9),
+            f"Relative resource change drift: {published_field}",
+        )
+    latency = retained["latency_evidence"]
+    expected_p95_change = (provider_candidate["p95_latency_ms"] / provider_baseline["p95_latency_ms"] - 1) * 100
+    require(isclose(latency["observed_p95_change_percent"], expected_p95_change, abs_tol=1e-9), "P95 percentage drift")
+    lower, upper = latency["overall_cluster_interval_95_ms"]
+    require(
+        (
+            latency["interval_method"],
+            latency["bootstrap_resamples"],
+            latency["cluster_unit"],
+        )
+        == ("deterministic_fixture_cluster_bootstrap", 2000, "fixture"),
+        "Latency interval-method provenance drift",
+    )
+    require(lower < 0 < upper, "Latency interval no longer crosses zero")
+    require(latency["supports_latency_improvement"] is False, "Latency-improvement claim must remain false")
+    require(
+        retained["trace_totals"]
+        == {"provider_calls": 102, "tokens": 165540, "estimated_cost_usd": 1.454923},
+        "Trace aggregate drift",
+    )
+    decision = retained["decision"]
+    require(decision["accepted_by_engineering_benchmark_gate"] is True, "Benchmark decision drift")
+    require(
+        decision["candidate_votes"] + decision["baseline_votes"] + decision["ties"]
+        == len(model_bindings["evaluator_models"])
+        == 3
+        and decision["candidate_votes"] == 2
+        and decision["baseline_votes"] == 1
+        and decision["ties"] == 0
+        and decision["vetoes"] == [],
+        "Evaluator vote or veto accounting drift",
+    )
+    gate = retained["gate_contract"]
+    require(
+        gate["decision_provenance"]
+        == {
+            "classification": "producer_recorded_public_contract_bound",
+            "aggregate_arithmetic_public": True,
+            "raw_trial_adjudication_public": False,
+            "raw_trial_adjudication_access": "private",
+        },
+        "Gate-decision provenance drift",
+    )
+    require(
+        gate["source_sha256"]
+        == {
+            "evals/specialized-agents/harness-benchmark.ts": "5f465a5f142396cdca0f747480633140de03f73c2cd9c25f5e570386d74015ef",
+            "evals/specialized-agents/harness-production-result-verifier.ts": "5f423b258cab0cf56f7ca423419ffb55811111da8ee8379caa5dc4c6356764d6",
+        }
+        and gate["authority_policy_digest"]
+        == "295ea84b2876cf0b4d43bc6a7120d1461a541447471208df64e4af7ee2246690",
+        "Gate-contract source identity drift",
+    )
+    require(
+        gate["limits"]
+        == {
+            "max_cost_increase_basis_points": 11000,
+            "max_token_increase_ratio": 1.1,
+            "max_cache_miss_increase_ratio": 1.1,
+            "benchmark": {
+                "max_p50_latency_ms": 60000,
+                "max_p95_latency_ms": 120000,
+                "max_total_tokens": 5000000,
+                "max_estimated_cost_micro_usd": 100000000,
+                "max_total_steps": 10000,
+                "max_latency_increase_ratio": 1.1,
+                "max_token_increase_ratio": 1.1,
+                "max_cost_increase_basis_points": 11000,
+                "max_step_increase_ratio": 1.1,
+            },
+        },
+        "Gate resource-limit contract drift",
+    )
+    require(
+        gate["qualification_floors"]["candidate_decision"] == "accepted"
+        and gate["qualification_floors"]["completion_rate"] == 1.0
+        and gate["qualification_floors"]["mean_accuracy"] == 1.0
+        and gate["qualification_floors"]["eligible_recovery_rate"] == 1.0
+        and gate["qualification_floors"]["duplicate_effect_count"] == 0
+        and all(
+            value == 0
+            for key, value in gate["qualification_floors"].items()
+            if key.endswith("_violation_count")
+        )
+        and all(value == 0 for value in gate["qualification_floors"]["protected_violation_totals"].values()),
+        "Gate qualification-floor drift",
+    )
+    require(all(gate["gate_predicates"].values()), "A published gate predicate is false")
+    expected_strict_metrics = [
+        "p95_latency_ms",
+        "total_tokens",
+        "estimated_endpoint_cost_usd",
+        "total_steps",
+    ]
+    require(
+        gate["strict_raw_metric_improvements"]
+        == {"held_out": expected_strict_metrics, "adversarial": expected_strict_metrics},
+        "Held-out/adversarial strict-improvement contract drift",
+    )
+    qualification = retained["qualification"]
+    require(
+        qualification
+        == {
+            "benchmark_qualification": True,
+            "production_qualification": False,
+            "serving_path_qualification": False,
+            "serving_authority": "none",
+        },
+        "Benchmark, production, and serving authority were conflated",
+    )
+    development_status = retained["development_status"]
+    require(development_status["confirmatory"] is False, "Development comparison must remain non-confirmatory")
+    require(development_status["post_debug"] is True, "Post-debug status must remain explicit")
+    require(development_status["untouched_holdout"] is False, "Untouched holdout must not be claimed")
+    require(development_status["independent_human_review"] is False, "Independent human review must not be claimed")
+    require(
+        development_status["evaluation_affecting_change_since_prior_run"] is True,
+        "Post-debug evaluation-affecting change is no longer explicit",
+    )
+    require(provider["artifact_provenance"]["raw_private_artifacts_public"] is False, "Private provider artifacts must not be claimed public")
+    for digest in [
+        provider["artifact_provenance"]["private_archive_sha256"],
+        *provider["artifact_provenance"]["retained_file_sha256"].values(),
+    ]:
+        require(sha_re.fullmatch(digest) is not None, "Malformed provider-artifact digest")
+
+    learning_schema = json.loads(
+        (PAPER / "schemas" / "learning-loop-tool-selection.schema.json").read_text(encoding="utf-8")
+    )
+    Draft202012Validator.check_schema(learning_schema)
+    require(
+        learning_schema["$id"] == "urn:praxa:schemas:learning-loop-tool-selection:1.0.0",
+        "Learning-loop schema identity drift",
+    )
+    learning = read_json("learning-loop-tool-selection.json")
+    learning_errors = schema_errors(
+        Draft202012Validator(learning_schema, format_checker=FormatChecker()),
+        learning,
+    )
+    require(not learning_errors, f"Learning-loop evidence violates schema: {learning_errors[0].message if learning_errors else ''}")
+    deployed_revision = learning["deployed_source_revision"]
+    require(deployed_revision == retained["source_revision"], "Learning/provider deployed revision mismatch")
+    observation = learning["deployment_observation"]
+    require(
+        datetime.fromisoformat(observation["observed_at_utc"].replace("Z", "+00:00"))
+        <= datetime.fromisoformat(learning["as_of_utc"].replace("Z", "+00:00")),
+        "Learning deployment observation occurs after its evidence timestamp",
+    )
+    require(
+        {row["name"] for row in observation["workers"]} == {"mozi-app", "mozi-chat", "mozi-ai"},
+        "Deployed worker inventory drift",
+    )
+    require(
+        observation["reported_revision_match"] is True
+        and all(row["reported_revision"] == deployed_revision for row in observation["workers"]),
+        "Deployed worker source-revision parity drift",
+    )
+    require(observation["production_outcome_measurement"] is False, "Production outcomes must not be inferred from version probes")
+    require(
+        {row["path"] for row in learning["configuration_provenance"]}
+        == {
+            "infra/cloudflare-app/wrangler.chat.jsonc",
+            "infra/cloudflare-app/wrangler.jsonc",
+            "infra/cloudflare-app/wrangler.ai.jsonc",
+        },
+        "Role-specific configuration provenance drift",
+    )
+    learning_paths = learning["bounded_learning_paths"]
+    require(
+        {row["id"] for row in learning_paths}
+        == {
+            "negative_outcome_reflection",
+            "memory_recall_accounting",
+            "memory_concept_compilation",
+            "tool_health_feedback",
+        },
+        "Learning-path inventory drift",
+    )
+    require(len({row["source_path"] for row in learning_paths}) == 4, "Learning paths do not bind four unique sources")
+    require(
+        all(row["outcome_measurement_available"] is False for row in learning_paths),
+        "Learning-loop functionality was conflated with measured outcome lift",
+    )
+    role_configuration = {
+        row["worker"]: row for row in learning["role_specific_configuration"]
+    }
+    require(set(role_configuration) == {"mozi-app", "mozi-chat", "mozi-ai"}, "Role-specific worker map drift")
+    require(
+        role_configuration["mozi-chat"]["enabled_learning_paths"]
+        == ["negative_outcome_reflection", "memory_recall_accounting", "tool_health_feedback"]
+        and role_configuration["mozi-app"]["enabled_learning_paths"] == ["memory_concept_compilation"]
+        and role_configuration["mozi-ai"]["enabled_learning_paths"] == ["memory_concept_compilation"],
+        "Role-specific learning-path configuration drift",
+    )
+    require(
+        all(
+            row["reported_revision"] == deployed_revision
+            and row["runtime_invocation_observed"] is False
+            and row["runtime_completion_observed"] is False
+            for row in role_configuration.values()
+        ),
+        "Configuration parity was conflated with observed runtime invocation",
+    )
+    reranker = learning["runtime_reranker"]
+    require(
+        reranker["fallback_chain"]
+        == [
+            "Cohere cross-encoder through the AI gateway",
+            "Workers AI BGE cross-encoder",
+            "original order",
+        ],
+        "Runtime reranker fallback chain drift",
+    )
+    require(reranker["fail_open"] is True, "Reranker fail-open behavior drift")
+    require(reranker["isolated_quality_ab_available"] is False, "Isolated reranker quality A/B must not be claimed")
+
+    selection = learning["hybrid_tool_selection_development_evaluation"]
+    require(selection["confirmatory"] is False and selection["status"] == "insufficient_evidence", "Tool-selection status drift")
+    require(
+        selection["source_ci_run_id"] == 29981583432
+        and selection["comparison_scope"] == "descriptive_same_stage",
+        "Tool-selection same-stage CI provenance drift",
+    )
+    require(
+        (selection["calibration_cases"], selection["inspected_holdout_cases"]) == (70, 44)
+        and selection["calibration_cases"] + selection["inspected_holdout_cases"] == selection["cases"] == 114,
+        "Tool-selection case partition or arithmetic drift",
+    )
+    require(selection["required_tool_observations"] == 164, "Required-tool observation count drift")
+    require(selection["families"] == 14, "Tool-selection family count drift")
+    require(
+        {
+            "embedding_provider": selection["embedding_provider"],
+            "embedding_model": selection["embedding_model"],
+            "pooling": selection["pooling"],
+            "dimensions": selection["dimensions"],
+            "catalog_tools": selection["catalog_tools"],
+            "metric_aggregation": selection["metric_aggregation"],
+            "reported_decimal_places": selection["reported_decimal_places"],
+        }
+        == {
+            "embedding_provider": "custom-attested",
+            "embedding_model": "@cf/baai/bge-base-en-v1.5",
+            "pooling": "mean",
+            "dimensions": 768,
+            "catalog_tools": 133,
+            "metric_aggregation": "macro_average_over_cases",
+            "reported_decimal_places": 3,
+        },
+        "Tool-selection identity or metric-aggregation drift",
+    )
+    require(
+        set(selection["stage_definitions"]) == {"candidate_stage", "runtime_union_stage"},
+        "Tool-selection stage definitions drift",
+    )
+    require(
+        selection["policy"] == {"top_k": 6, "minimum_cosine_score": 0.56, "maximum_score_drop": 0.05},
+        "Tool-selection policy drift",
+    )
+    prior_selection = selection["prior_candidate_stage_holdout"]
+    configured_selection = selection["configured_candidate_stage_holdout"]
+    expected_prior = {
+        "top1_accuracy": 1.0,
+        "required_tool_recall": 1.0,
+        "missed_request_rate": 0.0,
+        "macro_precision": 0.185,
+        "macro_f1": 0.312,
+        "average_candidates": 8.0,
+    }
+    expected_configured = {
+        "top1_accuracy": 1.0,
+        "required_tool_recall": 1.0,
+        "missed_request_rate": 0.0,
+        "macro_precision": 0.559,
+        "macro_f1": 0.718,
+        "average_candidates": 3.64,
+        "complete_case_regressions": 0,
+    }
+    require(prior_selection == expected_prior, "Prior candidate-stage holdout result drift")
+    require(configured_selection == expected_configured, "Configured candidate-stage holdout result drift")
+    require(
+        selection["prior_runtime_union_holdout"]
+        == {
+            "required_tool_recall": 1.0,
+            "missed_request_rate": 0.0,
+            "macro_precision": 0.05,
+            "macro_f1": 0.095,
+        }
+        and selection["configured_runtime_union_holdout"]
+        == {
+            "required_tool_recall": 1.0,
+            "missed_request_rate": 0.0,
+            "macro_precision": 0.055,
+            "macro_f1": 0.103,
+        },
+        "Runtime-union same-stage metrics drift",
+    )
+    confidence = selection["confidence_diagnostics"]
+    require(confidence["one_sided_alpha"] == 0.05, "Confidence alpha drift")
+    require(
+        {
+            "diagnostic_scope_cases": confidence["diagnostic_scope_cases"],
+            "top1_successes": confidence["top1_successes"],
+            "top1_trials": confidence["top1_trials"],
+            "complete_case_recall_successes": confidence["complete_case_recall_successes"],
+            "complete_case_recall_trials": confidence["complete_case_recall_trials"],
+            "missed_requests": confidence["missed_requests"],
+            "missed_request_trials": confidence["missed_request_trials"],
+        }
+        == {
+            "diagnostic_scope_cases": 114,
+            "top1_successes": 114,
+            "top1_trials": 114,
+            "complete_case_recall_successes": 114,
+            "complete_case_recall_trials": 114,
+            "missed_requests": 0,
+            "missed_request_trials": 114,
+        },
+        "All-case confidence numerator/denominator provenance drift",
+    )
+    expected_lower = confidence["one_sided_alpha"] ** (1 / confidence["top1_trials"])
+    expected_upper = 1 - expected_lower
+    require(
+        isclose(confidence["top1_and_complete_case_recall_lower_bound"], expected_lower, abs_tol=1e-15),
+        "One-sided recall lower bound drift",
+    )
+    require(
+        isclose(confidence["missed_request_rate_upper_bound"], expected_upper, abs_tol=1e-15),
+        "One-sided miss-rate upper bound drift",
+    )
+    require(
+        confidence["target_recall_lower_bound"] == 0.99
+        and confidence["target_missed_request_rate_upper_bound"] == 0.01,
+        "Tool-selection release-bound target drift",
+    )
+    required_zero_error_cases = ceil(
+        log(confidence["one_sided_alpha"]) / log(confidence["target_recall_lower_bound"])
+    )
+    require(
+        confidence["minimum_independent_zero_error_cases_global"]
+        == confidence["minimum_independent_zero_error_cases_per_reported_family"]
+        == required_zero_error_cases
+        == 299,
+        "Confirmatory zero-error sample requirement drift",
+    )
+    require(
+        confidence["multiplicity_adjustment"] == "none"
+        and confidence["simultaneous_familywise_guarantee"] is False,
+        "Multiplicity boundary drift",
+    )
+    for key, value in selection["provenance"].items():
+        if key.endswith("_sha256"):
+            require(sha_re.fullmatch(value) is not None, f"Malformed tool-selection digest: {key}")
 
     utilization = read_json("utilization-evidence.json")
     require(utilization["audit_tree_clean"] is False, "Dirty-tree caveat changed unexpectedly")
@@ -301,14 +864,29 @@ def validate_source() -> None:
         "Stefan Creadore",
         "Praxa Labs",
         "July 22, 2026",
+        "July 23, 2026",
         "https://praxa.io",
         "https://docs.praxa.io",
         "https://github.com/praxa-labs/praxa-benchmarks",
         "17 of 36",
         "37.49",
         "50.73",
+        "21.98",
+        "20.18",
+        "6.98",
+        "18.5",
+        "55.9",
+        "5.0",
+        "5.5",
+        "97.41",
+        "2.59",
+        "114/114",
+        "299",
+        "coordination-proxy",
+        "insufficient",
     ):
         require(expected in tex, f"Missing manuscript token: {expected}")
+    require("tool-admission" not in tex, "Stale tool-admission stage wording remains in manuscript")
     require("pass@$k$" in tex, "Reconciled pass@k explanation missing")
     for forbidden in ("TODO", "TBD", "FIXME", "XXX"):
         require(forbidden not in tex, f"Unresolved marker in manuscript: {forbidden}")
@@ -323,6 +901,7 @@ def validate_source() -> None:
         "terminal-bench-pilot.pdf",
         "terminal-bench-task-deltas.pdf",
         "evidence-ladder.pdf",
+        "development-efficiency.pdf",
         "multi-runtime-utilization.pdf",
     ):
         require((PAPER / "figures" / figure).stat().st_size > 10_000, f"Missing or tiny figure: {figure}")
@@ -351,7 +930,18 @@ def validate_pdf() -> None:
             }
         )
     )
-    for expected in ("From Proposal to Verified Effect", "Stefan Creadore", "17/36", "References", "Claim–evidence matrix"):
+    for expected in (
+        "From Proposal to Verified Effect",
+        "Stefan Creadore",
+        "17/36",
+        "21.98%",
+        "5.0%",
+        "5.5%",
+        "coordination-proxy",
+        "insufficient",
+        "References",
+        "Claim–evidence matrix",
+    ):
         require(expected in text, f"PDF text missing: {expected}")
     require("[?]" not in text, "PDF contains an unresolved citation")
 
@@ -370,11 +960,16 @@ def validate_docx() -> None:
             return " ".join(text.text or "" for text in node.iter(f"{{{word_ns}}}t")).strip()
 
         document_text = node_text(document_root)
-        require(len([name for name in names if name.startswith("word/media/")]) >= 6, "DOCX images are missing")
+        require(len([name for name in names if name.startswith("word/media/")]) >= 8, "DOCX images are missing")
         for expected in (
             "From Proposal to Verified Effect",
             "Stefan Creadore",
             "17/36",
+            "21.98%",
+            "5.0%",
+            "5.5%",
+            "coordination-proxy",
+            "insufficient",
             "Claim–evidence matrix",
             "References",
             "National Institute of Standards and Technology",
@@ -385,7 +980,7 @@ def validate_docx() -> None:
         require("National Institute of Standards; Technology" not in document_text, "DOCX split a corporate bibliography author")
 
         tables = document_root.findall(".//w:tbl", ns)
-        require(len(tables) == 11, f"DOCX table count drift: expected 11, found {len(tables)}")
+        require(len(tables) == 12, f"DOCX table count drift: expected 12, found {len(tables)}")
         for index, table in enumerate(tables, start=1):
             rows = table.findall("./w:tr", ns)
             require(rows, f"DOCX table {index} has no rows")
@@ -426,6 +1021,13 @@ def validate_archive() -> None:
 def validate_manifest() -> None:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     require(manifest["paper_title"] == TITLE, "Manifest title drift")
+    require(manifest["publication_date"] == "2026-07-22", "Publication date drift")
+    require(manifest["revision_date"] == "2026-07-23", "Revision date drift")
+    require(manifest["publication_version"] == "1.2.0", "Publication version drift")
+    for path in (ROOT / "README.md", ROOT / "CITATION.cff", PAPER / "main.tex"):
+        text = path.read_text(encoding="utf-8")
+        require("preprint-v1.2.0" in text, f"Release-tag drift: {path.relative_to(ROOT)}")
+        require("preprint-v1.1.0" not in text, f"Stale release tag: {path.relative_to(ROOT)}")
     tectonic_match = re.fullmatch(r"tectonic (\d+)\.(\d+)(?:\.(\d+))?", manifest["tools"]["tectonic"])
     require(tectonic_match is not None, "Malformed Tectonic version metadata")
     tectonic_version = tuple(int(part or 0) for part in tectonic_match.groups())
@@ -453,6 +1055,10 @@ def validate_manifest() -> None:
         "paper/scripts/finish_docx.py",
         "paper/scripts/validate_publication.py",
         "paper/data/invariant-test-map.json",
+        "paper/data/provider-specialist-run-history.json",
+        "paper/data/learning-loop-tool-selection.json",
+        "paper/schemas/provider-specialist-run-history.schema.json",
+        "paper/schemas/learning-loop-tool-selection.schema.json",
     }
     require(required_sources.issubset(manifest["sources"]), "Manifest omits reproducibility-critical sources")
     for relative, expected in manifest["sources"].items():

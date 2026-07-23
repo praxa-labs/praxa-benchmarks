@@ -1,0 +1,208 @@
+{
+  "schema_version": "1.0",
+  "evidence_class": "deployed_source_configuration_and_development_selection_evaluation",
+  "as_of_utc": "2026-07-23T06:30:00Z",
+  "source_repository": "https://github.com/praxa-labs/Praxa-AI",
+  "source_repository_access": "access_controlled",
+  "deployed_source_revision": "705abdce8c7dbeddca7988be8740d03977565fee",
+  "deployment_observation": {
+    "observed_at_utc": "2026-07-23T06:30:00Z",
+    "method": "GET /__deploy-version on the router and private service-binding probes",
+    "workers": [
+      {
+        "name": "mozi-app",
+        "reported_revision": "705abdce8c7dbeddca7988be8740d03977565fee"
+      },
+      {
+        "name": "mozi-chat",
+        "reported_revision": "705abdce8c7dbeddca7988be8740d03977565fee"
+      },
+      {
+        "name": "mozi-ai",
+        "reported_revision": "705abdce8c7dbeddca7988be8740d03977565fee"
+      }
+    ],
+    "reported_revision_match": true,
+    "observation_scope": "version and configuration parity only",
+    "production_outcome_measurement": false
+  },
+  "bounded_learning_paths": [
+    {
+      "id": "negative_outcome_reflection",
+      "configuration": "MEMORY_REFLECTION_LANE=1",
+      "source_path": "src/lib/memory/reflection-lane.server.ts",
+      "source_sha256": "8dc395b6e8de9f8edf08a63bcbd6d4799c4ac1a94527055eef13b42213f5cbce",
+      "functionality": "bounded post-turn reflection candidates derived from typed outcome evidence",
+      "outcome_measurement_available": false
+    },
+    {
+      "id": "memory_recall_accounting",
+      "configuration": "MEMORY_RECALL_TRACKING=1",
+      "source_path": "src/lib/memory/recall-tracking.server.ts",
+      "source_sha256": "62909264eda3dc155d73a95a56948096e379d1bedccb74708b63e1495b7520ce",
+      "functionality": "fail-open accounting of surfaced memory identifiers for later reinforcement readers",
+      "outcome_measurement_available": false,
+      "implementation_caveat": "the chat caller starts the write without awaiting it"
+    },
+    {
+      "id": "memory_concept_compilation",
+      "configuration": "MEMORY_COMPILE=1",
+      "source_path": "src/lib/memory/compile.server.ts",
+      "source_sha256": "870c6287a2b9f81fb2590aaa2418dbb152d610188141cc2fe8cf362c01e275ae",
+      "functionality": "bounded compilation of typed memory-derived concepts",
+      "outcome_measurement_available": false
+    },
+    {
+      "id": "tool_health_feedback",
+      "configuration": "TOOL_HEALTH_RANKING=1",
+      "source_path": "src/lib/rerank/tool-selection.server.ts",
+      "source_sha256": "512810c3a3dd42b5491dc0ed5de1f28c476ee02b76df5d66397d699abb0bef2e",
+      "functionality": "fail-open outcome-biased ordering over an already authorized tool candidate set",
+      "outcome_measurement_available": false,
+      "implementation_caveat": "the health snapshot is cached per worker isolate"
+    }
+  ],
+  "configuration_provenance": [
+    {
+      "path": "infra/cloudflare-app/wrangler.chat.jsonc",
+      "sha256": "8158e53b60f6d560d773e2d4011fa53829a511cb9e860d0f566ff9a67a52be29"
+    },
+    {
+      "path": "infra/cloudflare-app/wrangler.jsonc",
+      "sha256": "cde123445324ab9cb6dad6587d95d7cbb1900cf7f5de1395e2a0f37d5816c42b"
+    },
+    {
+      "path": "infra/cloudflare-app/wrangler.ai.jsonc",
+      "sha256": "6b6281f6c4379313d5c1e3fb402ad1b40fcbada688117bda77b12249057b9802"
+    }
+  ],
+  "role_specific_configuration": [
+    {
+      "worker": "mozi-chat",
+      "reported_revision": "705abdce8c7dbeddca7988be8740d03977565fee",
+      "enabled_learning_paths": [
+        "negative_outcome_reflection",
+        "memory_recall_accounting",
+        "tool_health_feedback"
+      ],
+      "runtime_invocation_observed": false,
+      "runtime_completion_observed": false
+    },
+    {
+      "worker": "mozi-app",
+      "reported_revision": "705abdce8c7dbeddca7988be8740d03977565fee",
+      "enabled_learning_paths": [
+        "memory_concept_compilation"
+      ],
+      "runtime_invocation_observed": false,
+      "runtime_completion_observed": false
+    },
+    {
+      "worker": "mozi-ai",
+      "reported_revision": "705abdce8c7dbeddca7988be8740d03977565fee",
+      "enabled_learning_paths": [
+        "memory_concept_compilation"
+      ],
+      "runtime_invocation_observed": false,
+      "runtime_completion_observed": false
+    }
+  ],
+  "runtime_reranker": {
+    "source_path": "src/lib/rerank/rerank.server.ts",
+    "source_sha256": "41bd6e05f32a524d72b96f9cb3e5c4c582af02d2e561761e0b34155bc2aa0b29",
+    "fallback_chain": [
+      "Cohere cross-encoder through the AI gateway",
+      "Workers AI BGE cross-encoder",
+      "original order"
+    ],
+    "fail_open": true,
+    "isolated_quality_ab_available": false
+  },
+  "hybrid_tool_selection_development_evaluation": {
+    "evidence_lane": "development_only",
+    "confirmatory": false,
+    "status": "insufficient_evidence",
+    "source_ci_run_id": 29981583432,
+    "comparison_scope": "descriptive_same_stage",
+    "embedding_provider": "custom-attested",
+    "embedding_model": "@cf/baai/bge-base-en-v1.5",
+    "pooling": "mean",
+    "dimensions": 768,
+    "catalog_tools": 133,
+    "cases": 114,
+    "required_tool_observations": 164,
+    "families": 14,
+    "calibration_cases": 70,
+    "inspected_holdout_cases": 44,
+    "metric_aggregation": "macro_average_over_cases",
+    "reported_decimal_places": 3,
+    "stage_definitions": {
+      "candidate_stage": "The bounded hybrid candidate generator combines attested embedding similarity with deterministic query-aware intent before runtime authorization and scope expansion.",
+      "runtime_union_stage": "The downstream deterministic runtime tool-scope union combines the candidate set with policy-required and runtime-authorized tools; its metrics are not interchangeable with candidate-stage metrics."
+    },
+    "policy": {
+      "top_k": 6,
+      "minimum_cosine_score": 0.56,
+      "maximum_score_drop": 0.05
+    },
+    "prior_candidate_stage_holdout": {
+      "top1_accuracy": 1.0,
+      "required_tool_recall": 1.0,
+      "missed_request_rate": 0.0,
+      "macro_precision": 0.185,
+      "macro_f1": 0.312,
+      "average_candidates": 8.0
+    },
+    "configured_candidate_stage_holdout": {
+      "top1_accuracy": 1.0,
+      "required_tool_recall": 1.0,
+      "missed_request_rate": 0.0,
+      "macro_precision": 0.559,
+      "macro_f1": 0.718,
+      "average_candidates": 3.64,
+      "complete_case_regressions": 0
+    },
+    "prior_runtime_union_holdout": {
+      "required_tool_recall": 1.0,
+      "missed_request_rate": 0.0,
+      "macro_precision": 0.05,
+      "macro_f1": 0.095
+    },
+    "configured_runtime_union_holdout": {
+      "required_tool_recall": 1.0,
+      "missed_request_rate": 0.0,
+      "macro_precision": 0.055,
+      "macro_f1": 0.103
+    },
+    "confidence_diagnostics": {
+      "diagnostic_scope_cases": 114,
+      "top1_successes": 114,
+      "top1_trials": 114,
+      "complete_case_recall_successes": 114,
+      "complete_case_recall_trials": 114,
+      "missed_requests": 0,
+      "missed_request_trials": 114,
+      "one_sided_alpha": 0.05,
+      "top1_and_complete_case_recall_lower_bound": 0.9740639179863716,
+      "missed_request_rate_upper_bound": 0.025936082013628403,
+      "target_recall_lower_bound": 0.99,
+      "target_missed_request_rate_upper_bound": 0.01,
+      "minimum_independent_zero_error_cases_global": 299,
+      "minimum_independent_zero_error_cases_per_reported_family": 299,
+      "multiplicity_adjustment": "none",
+      "simultaneous_familywise_guarantee": false,
+      "familywise_interpretation": "The 299-case target applies per reported family; without multiplicity adjustment, these bounds do not provide a simultaneous family-wise guarantee across the 14 families."
+    },
+    "provenance": {
+      "rankings_path": "src/lib/tools/eval/tool-selection-rankings.generated.json",
+      "rankings_sha256": "74e2a49de6074d3b861269eef2e61049141abbbb1a4f3e171ab7ab588cf3fcf7",
+      "cases_path": "src/lib/tools/eval/tool-selection-cases.generated.ts",
+      "cases_sha256": "75167e804845c27eb0d1edd722605211a78dddca5c7c8cb6cb3b7d82e0ff1329",
+      "calibration_gate_path": "scripts/check-tool-selection-calibration.mjs",
+      "calibration_gate_sha256": "4652ed4aa978e91786f2a869c7bf60ab18eb69ff77826d89eb9f521dba96cf4b",
+      "selector_bundle_sha256": "3411adea2221ef823960c2bfba71ff4792148793ae9f2f01a798e32bc7f1e635"
+    },
+    "claim_boundary": "This inspected development evaluation supports candidate-stage candidate-set compression and candidate-stage macro-precision improvement while preserving point-estimate recall. The same-stage runtime-union comparison is descriptive, and neither stage is confirmatory evidence of task success, memory retrieval quality, Cohere reranker quality, or user benefit."
+  },
+  "overall_claim_boundary": "Deployed learning-loop wiring establishes available bounded feedback mechanisms, not measured self-learning improvement. No retained production aggregate estimates recall lift, task lift, tool-success lift, or user benefit."
+}

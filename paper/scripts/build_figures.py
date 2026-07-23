@@ -24,7 +24,7 @@ RED = "#A23B3B"
 GRAY = "#65717C"
 LIGHT = "#EEF2F5"
 WHITE = "#FFFFFF"
-FIGURE_TIMESTAMP = datetime(2026, 7, 22, 12, 0, 0, tzinfo=timezone.utc)
+FIGURE_TIMESTAMP = datetime(2026, 7, 23, 12, 0, 0, tzinfo=timezone.utc)
 
 
 def load_json(name: str) -> dict:
@@ -281,36 +281,157 @@ def task_deltas() -> None:
     save(fig, "terminal-bench-task-deltas")
 
 
+def development_efficiency() -> None:
+    provider = load_json("provider-specialist-run-history.json")["retained_comparison"]
+    selection = load_json("learning-loop-tool-selection.json")[
+        "hybrid_tool_selection_development_evaluation"
+    ]
+
+    fig, axes = plt.subplots(1, 2, figsize=(11.6, 5.8))
+
+    ax = axes[0]
+    labels = ["Tokens", "Estimated\nendpoint cost", "Steps"]
+    baseline = provider["baseline"]
+    candidate = provider["candidate"]
+    relative = [
+        100 * candidate["total_tokens"] / baseline["total_tokens"],
+        100
+        * candidate["estimated_endpoint_cost_usd"]
+        / baseline["estimated_endpoint_cost_usd"],
+        100 * candidate["total_steps"] / baseline["total_steps"],
+    ]
+    x = list(range(len(labels)))
+    width = 0.35
+    ax.bar([i - width / 2 for i in x], [100, 100, 100], width, label="Baseline", color=GRAY)
+    bars = ax.bar([i + width / 2 for i in x], relative, width, label="Candidate", color=TEAL)
+    for bar, value in zip(bars, relative):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            value + 1.8,
+            f"{value:.1f}%",
+            ha="center",
+            color=NAVY,
+            fontsize=9,
+        )
+    ax.set_xticks(x, labels)
+    ax.set_ylim(0, 112)
+    ax.set_ylabel("Relative resource total (baseline = 100%)")
+    ax.set_title("Matched conformance with lower resource totals", color=NAVY, weight="bold")
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    style_axes(ax)
+
+    ax = axes[1]
+    metric_labels = ["Top-1", "Recall", "Macro\nprecision", "Macro F1"]
+    prior = selection["prior_candidate_stage_holdout"]
+    configured = selection["configured_candidate_stage_holdout"]
+    prior_values = [
+        100 * prior["top1_accuracy"],
+        100 * prior["required_tool_recall"],
+        100 * prior["macro_precision"],
+        100 * prior["macro_f1"],
+    ]
+    configured_values = [
+        100 * configured["top1_accuracy"],
+        100 * configured["required_tool_recall"],
+        100 * configured["macro_precision"],
+        100 * configured["macro_f1"],
+    ]
+    x = list(range(len(metric_labels)))
+    width = 0.35
+    ax.bar([i - width / 2 for i in x], prior_values, width, label="Prior", color=GRAY)
+    ax.bar(
+        [i + width / 2 for i in x],
+        configured_values,
+        width,
+        label="Configured",
+        color=BLUE,
+    )
+    ax.set_xticks(x, metric_labels)
+    ax.set_ylim(0, 112)
+    ax.set_ylabel("Inspected holdout point estimate (%)")
+    ax.set_title("Candidate-generation stage only", color=NAVY, weight="bold")
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    style_axes(ax)
+
+    fig.suptitle(
+        "Bounded development evidence: efficiency and candidate-set compression",
+        color=NAVY,
+        weight="bold",
+        y=1.02,
+    )
+    fig.text(
+        0.25,
+        0.105,
+        "Coordination proxy: each arm 75 deterministic + 15 model-assisted",
+        ha="center",
+        color=NAVY,
+        fontsize=8.4,
+    )
+    fig.text(
+        0.75,
+        0.105,
+        "Mean candidates: 8.00 → 3.64; status: insufficient evidence",
+        ha="center",
+        color=RED,
+        fontsize=8.4,
+    )
+    fig.text(
+        0.5,
+        0.045,
+        "Full runtime union: macro precision 5.0% → 5.5%; macro F1 9.5% → 10.3%; point-estimate recall 100% in both.",
+        ha="center",
+        color=RED,
+        fontsize=8.1,
+    )
+    fig.text(
+        0.5,
+        0.012,
+        "Estimated cost uses an operator-supplied price binding; benchmark qualification is not production or serving authority.",
+        ha="center",
+        color=RED,
+        fontsize=8.1,
+    )
+    fig.tight_layout(rect=(0, 0.17, 1, 1))
+    save(fig, "development-efficiency")
+
+
 def evidence_ladder() -> None:
-    fig, ax = plt.subplots(figsize=(11.8, 5.4))
-    ax.set_xlim(0, 11.8)
-    ax.set_ylim(0, 5.4)
+    fig, ax = plt.subplots(figsize=(13.2, 5.8))
+    ax.set_xlim(0, 13.2)
+    ax.set_ylim(0, 5.8)
     ax.axis("off")
 
     columns = [
-        (4.05, "Static\ncontract"),
-        (5.48, "Local\nconformance"),
-        (6.91, "Controlled\nexperiment"),
-        (8.34, "Protected\nqualification"),
-        (9.77, "Production\nobservation"),
+        (4.00, "Static\ncontract"),
+        (5.45, "Local\nconformance"),
+        (6.90, "Controlled\nprovider"),
+        (8.35, "Benchmark\nqualification"),
+        (9.80, "Serving\npromotion"),
+        (11.25, "Production\noutcomes"),
     ]
     rows = [
-        (4.00, "Authority plane", "69cacd7", {0: (BLUE, "BOUND"), 1: (TEAL, "PASSED")}),
-        (3.18, "Reliability pilot", "e801af0", {2: (GOLD, "NULL")}),
-        (2.36, "Recursive gate", "synthetic fixture", {1: (TEAL, "MECHANICS")}),
-        (1.54, "Confirmatory studies", "frozen protocol", {0: (BLUE, "HOLD")}),
-        (0.72, "Deployed outcomes", "no study", {}),
+        (4.25, "Authority plane", "69cacd7", {0: (BLUE, "BOUND"), 1: (TEAL, "PASSED")}),
+        (3.50, "Reliability pilot", "e801af0", {2: (GOLD, "NULL")}),
+        (
+            2.75,
+            "Recursive specialist",
+            "705abdce",
+            {2: (GOLD, "MEASURED"), 3: (TEAL, "PASSED")},
+        ),
+        (2.00, "Learning-loop wiring", "705abdce", {0: (BLUE, "BOUND"), 1: (TEAL, "REV MATCH")}),
+        (1.25, "Confirmatory studies", "frozen protocol", {0: (BLUE, "HOLD")}),
+        (0.50, "Production outcomes", "no outcome study", {}),
     ]
 
-    ax.text(0.35, 5.10, "Claim-specific evidence matrix", color=NAVY, fontsize=15, weight="bold")
-    ax.text(0.35, 4.72, "Evidence is bound to a named artifact and revision; it does not transfer between rows.", color=GRAY, fontsize=9.5)
+    ax.text(0.35, 5.48, "Claim-specific evidence matrix", color=NAVY, fontsize=15, weight="bold")
+    ax.text(0.35, 5.10, "Evidence is bound to a named artifact and revision; it does not transfer between rows.", color=GRAY, fontsize=9.5)
 
     for x, label in columns:
-        ax.text(x + 0.60, 4.55, label, ha="center", va="center", color=NAVY, fontsize=8.3, weight="bold")
+        ax.text(x + 0.60, 4.92, label, ha="center", va="center", color=NAVY, fontsize=8.0, weight="bold")
 
     for y, label, revision, observed in rows:
         ax.text(0.38, y + 0.22, label, ha="left", va="center", color=NAVY, fontsize=9.4, weight="bold")
-        ax.text(2.36, y + 0.22, revision, ha="left", va="center", color=GRAY, fontsize=8.0)
+        ax.text(2.95, y + 0.22, revision, ha="left", va="center", color=GRAY, fontsize=8.0)
         for index, (x, _) in enumerate(columns):
             box = FancyBboxPatch(
                 (x, y),
@@ -331,7 +452,15 @@ def evidence_ladder() -> None:
             else:
                 ax.text(x + 0.60, y + 0.225, "—", ha="center", va="center", color="#9DA8B1", fontsize=9)
 
-    ax.text(5.9, 0.15, "No row reaches protected qualification or production observation.", ha="center", color=RED, fontsize=10.5, weight="bold")
+    ax.text(
+        6.6,
+        0.10,
+        "Engineering benchmark qualification is not serving promotion, production qualification, or an outcome study.",
+        ha="center",
+        color=RED,
+        fontsize=10.0,
+        weight="bold",
+    )
     save(fig, "evidence-ladder")
 
 
@@ -406,6 +535,7 @@ def main() -> None:
     evidence_counts()
     pilot_results()
     task_deltas()
+    development_efficiency()
     evidence_ladder()
     multi_runtime()
 

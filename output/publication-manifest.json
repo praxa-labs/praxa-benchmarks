@@ -4,7 +4,9 @@
   "author": "Stefan Creadore",
   "affiliation": "Praxa Labs",
   "publication_date": "2026-07-22",
-  "reproducibility_epoch_utc": "2026-07-22T12:00:00+00:00",
+  "revision_date": "2026-07-23",
+  "publication_version": "1.2.0",
+  "reproducibility_epoch_utc": "2026-07-23T12:00:00+00:00",
   "tools": {
     "tectonic": "tectonic 0.15.0",
     "pandoc": "pandoc 3.10",
@@ -37,24 +39,24 @@
   },
   "sources": {
     "README.md": {
-      "sha256": "ac03b53b51798704c6cf354cb832135ffbfb8591ec36eb143a243f045b75f005",
-      "bytes": 4679
+      "sha256": "46fb366abe1fff4a09cdc8c9effa418a6f33f848a512d53392e1df4dfb7f330b",
+      "bytes": 6366
     },
     "CITATION.cff": {
-      "sha256": "328e9e91a8c2e3a23272d49b5d3e3d26be15cb719fa3a947f6e16c109ded3072",
+      "sha256": "edaae0720e604236a199b2d95ff565129f81f3505c7358c6cb47160384f88c16",
       "bytes": 932
     },
     "paper/README.md": {
-      "sha256": "0fbb25c18b8ae63a9e3f21c2c6fd7adcffdf18d676dd8f39449f3b8abe8c0072",
-      "bytes": 5363
+      "sha256": "3ef6eda65b03a17938097802be8b2e1d8066a3203dac98f649d1e849bb4adc82",
+      "bytes": 6362
     },
     "paper/PIPELINE-IMPROVEMENT-ROADMAP.md": {
       "sha256": "f21ca3446020548b4e713a8ce4c78feb8ea784cd966835c5a5f49ecadcf125cd",
       "bytes": 11554
     },
     "paper/main.tex": {
-      "sha256": "7583a8921d0809b2c7080c765bc73a5c6e4b4853ea121956ba405a994dd72720",
-      "bytes": 73049
+      "sha256": "f85cf53a339fc5f704a6186126a8592dbadc3aafff9fa31ba6ea2caf43e8a7b6",
+      "bytes": 92688
     },
     "paper/references.bib": {
       "sha256": "3dd16eb49eb39b8257f5a545fac5fe34a3ef28627a577ca12fbebb30389a408d",
@@ -72,13 +74,21 @@
       "sha256": "5526b520df20657cddc5c0bc7ed56b85331c7d61ae1188ce361c8d3fd2c3ca5a",
       "bytes": 10491
     },
+    "paper/data/learning-loop-tool-selection.json": {
+      "sha256": "d3da7fd17bce2bf2842a50dd335562e94f7a7cdc77a7442f221ebfd112fbc773",
+      "bytes": 8986
+    },
     "paper/data/pilot-integrity-audit.json": {
       "sha256": "0408a686e4eb3050ae45ce4b2158fb52deff058ad505c277d6d2b5b8e3bdf875",
       "bytes": 10841
     },
+    "paper/data/provider-specialist-run-history.json": {
+      "sha256": "238e5051830673fb5c79617c855453b3115a430966a7bf0ce14b131f4d537ca3",
+      "bytes": 13933
+    },
     "paper/data/recursive-harness-conformance.json": {
-      "sha256": "74b8fc67e48a8d2b3c3d779ebe401c1ac036f5ea29a9842bba3f2aa21afd079c",
-      "bytes": 1325
+      "sha256": "87f976993d3ab437904cfe96cb8a0058ea41876a24beb2b4d0d1def8f249adde",
+      "bytes": 1513
     },
     "paper/data/terminal-bench-pilot.json": {
       "sha256": "3c538083a14a471342c304bc69c87db3eff8f3e11878a441b379c445c3ec9aad",
@@ -124,9 +134,17 @@
       "sha256": "57558755a0a7c8e118d032bf34d09a0e4b462b8ad841c99ef3036f0b986f024b",
       "bytes": 45324
     },
+    "paper/schemas/learning-loop-tool-selection.schema.json": {
+      "sha256": "ae00ee234417593d527df653bd38d4f779e4a254792521109cecdb18378ed9b4",
+      "bytes": 15731
+    },
     "paper/schemas/preregistration-manifest.schema.json": {
       "sha256": "37de088ae38a73b0a469a280c84b6012847626fda1cd70b5bffed5772eddc1e7",
       "bytes": 27119
+    },
+    "paper/schemas/provider-specialist-run-history.schema.json": {
+      "sha256": "688b29bffc683dfc83e0684a075f08297c1989bb838acb45a47820e93f910e62",
+      "bytes": 31772
     },
     "paper/schemas/schema-validation-cases.json": {
       "sha256": "ae40aae99b6b3e39dcdcad3fc18cbbff86791777834b0a0e96fe766a05a70457",
@@ -141,66 +159,70 @@
       "bytes": 44129
     },
     "paper/scripts/build_figures.py": {
-      "sha256": "2326769c2aaafc5ae905c97bd52a4a9857049d0bd20f2518152f8feec40d4f05",
-      "bytes": 16018
+      "sha256": "5fb5dae077b3bb6672e0f6cf290190f37d99dd3d971b6de6c0b7bfd9450e1630",
+      "bytes": 20184
     },
     "paper/scripts/build_publication.py": {
-      "sha256": "c16c1514ce24ea9834c7b2b0777adee0435785251411126dca5969d4075750cb",
-      "bytes": 8267
+      "sha256": "0defb978b14a8bee7bee8f0365d860a589abddb922e544038251146a1ca59b49",
+      "bytes": 8346
     },
     "paper/scripts/finish_docx.py": {
-      "sha256": "5075d3d438c88eae91847568235667216173e76e22c602c7d5326eb189a43fb6",
-      "bytes": 8938
+      "sha256": "075546c53cb8cd033f2b620e1dfc49219a9516faadae4154410945875f8393e6",
+      "bytes": 8989
     },
     "paper/scripts/make_contact_sheet.py": {
       "sha256": "61e354c4825407192897e1a0ddf53fe14c799d146c7dbff0997570bcf7f43bba",
       "bytes": 2052
     },
     "paper/scripts/validate_publication.py": {
-      "sha256": "cfe8f9bbb0b30624780b9cb9ce843ac79736bbb0985b2a4c72c8f5fca33e4537",
-      "bytes": 26527
+      "sha256": "88e1235b5b62949d5205252e33ee58de675a20da6269545e257048a028ae289e",
+      "bytes": 54519
     },
     "paper/figures/architecture.pdf": {
-      "sha256": "86b044c20d21fb4ac4f58464ae70c4bbc1f2e97ef8c2bbe7642430601d97aeb6",
+      "sha256": "5ab7bc88b24843e36dc3929899c1762f3c6415cf051ae8975cda6a4dfb4909e6",
       "bytes": 23653
     },
     "paper/figures/coverage.pdf": {
-      "sha256": "65d699882d2e90f6351774bee8bdb360a63ce9aaef77bd8867138f6deaf8b1af",
+      "sha256": "8302a35b7758c3081b10ba948028c2d6aa2665b686ca99a2305b38dbe03f793f",
       "bytes": 21094
     },
+    "paper/figures/development-efficiency.pdf": {
+      "sha256": "edb02a70f97a214bdd7daf4441949c6a6b01130211058ef5c8c5f4549518f46c",
+      "bytes": 25295
+    },
     "paper/figures/evidence-ladder.pdf": {
-      "sha256": "f77e034b8d75c5fa97fae86a6512f9ab6af28d1b6161c0df8c8ae9e5489d1d1e",
-      "bytes": 24754
+      "sha256": "ea7689a33cfce338d609ae9dfc00094560082f928cdc854f4ad91a14af843175",
+      "bytes": 25760
     },
     "paper/figures/multi-runtime-utilization.pdf": {
-      "sha256": "6c33d2564c547e17a4b7e3c49631bd7464a83022475c305b1e52acc13e8c81fa",
+      "sha256": "0346f9abbdae34436871137a8f56ce660bcdca457830d39005286be111823036",
       "bytes": 21487
     },
     "paper/figures/terminal-bench-pilot.pdf": {
-      "sha256": "c6d9cae3eadb992b7c8053f8921c5f92f2d2877fea3411ed1f14592ebc319c88",
+      "sha256": "2dfc14f6703fd0cea1cd95ecb92358afcb7d77a4829bff75b4d0781ddda04495",
       "bytes": 26786
     },
     "paper/figures/terminal-bench-task-deltas.pdf": {
-      "sha256": "b84cf11a0df2be2f2a81d300e46ad295fe7376bf0c860a109d9e27f59ee95713",
+      "sha256": "b1a6da1b6ac63e340d3674f3ec57ae9cca4f7a5b8e98179faf3e8f9326784d0b",
       "bytes": 18309
     },
     "paper/figures/test-evidence.pdf": {
-      "sha256": "3501d135de353e8ebc8a8084e0f451aaecfee3710ec68067c5ae95c71c05cff2",
+      "sha256": "72162b02edbd826facf4bf41fc7c6e9836b1c234a1d353885ebd9b61f3fcb0bc",
       "bytes": 18348
     }
   },
   "artifacts": {
     "output/pdf/praxa-harness-preprint.pdf": {
-      "sha256": "40d393c2d9728347dc1b574d582607ffef8a93be5c222f8ef3f3c13b878e90ce",
-      "bytes": 304201
+      "sha256": "af450fa33a8521d62f9ce9bacdaf8ea5df255067251aae87f9fac12b1b0eb53e",
+      "bytes": 347549
     },
     "output/doc/praxa-harness-preprint.docx": {
-      "sha256": "daea238449198136d4616f42f48946de1aca2f6cad33d16da6a8a56ad083200e",
-      "bytes": 196036
+      "sha256": "615e19bda5b8b47d6464be29d6500faff890f98fb73b1b0b51d300318ef6ee86",
+      "bytes": 227944
     },
     "output/arxiv/praxa-harness-arxiv-source.zip": {
-      "sha256": "04e6e57e85c10d15a7f749565cf7b756e49b0d60bf4215e5856115c982aa14fa",
-      "bytes": 171032
+      "sha256": "4a33dd809991ac2f0bee1510c4b2db72e1f6b8da0c4bb45cf520ca0982edb195",
+      "bytes": 200957
     }
   }
 }
