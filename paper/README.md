@@ -13,6 +13,7 @@ aggregate evidence, and arXiv source archive are derived publication artifacts.
 | [`data/pilot-integrity-audit.json`](data/pilot-integrity-audit.json) | Outcome taxonomy, pass@k reconciliation, trace-counter correction, and source hashes | Read-only audit of archived artifacts; no provider rerun |
 | [`data/recursive-harness-conformance.json`](data/recursive-harness-conformance.json) | Earlier deterministic benchmark-gate mechanics | Synthetic mechanics only; superseded as a provider-result artifact |
 | [`data/provider-specialist-run-history.json`](data/provider-specialist-run-history.json) | Redacted provider-backed development history, coordination-proxy comparison, gate contract, and pricing inputs | Resource-efficiency finding at matched observed conformance; post-debug, non-confirmatory, benchmark-only |
+| [`data/provider-specialist-counterbalanced-confirmation.json`](data/provider-specialist-counterbalanced-confirmation.json) | Two-order retained-artifact verification, workflow outcomes, checksum provenance, aggregate metrics, and qualification state | Stronger resource-efficiency development finding; candidate source-authored, non-confirmatory, and not production or serving qualification |
 | [`data/learning-loop-tool-selection.json`](data/learning-loop-tool-selection.json) | Deployed learning-loop source/configuration parity and inspected staged hybrid tool-selection evaluation | Functionality, candidate-stage compression, and low runtime-union precision; no production self-learning or outcome lift |
 | [`data/utilization-evidence.json`](data/utilization-evidence.json) | Secondary multi-runtime application audit | Dirty-tree source conformance; not primary publication evidence |
 | [`protocols/`](protocols) | Frozen prospective governance and Terminal-Bench 2.1 methods | Protocol evidence only; activation and all confirmatory outcomes remain HOLD |
@@ -72,7 +73,7 @@ validation to detect missing or stale inputs. The publication manifest records
 the Python, Matplotlib, python-docx, jsonschema, cryptography, Tectonic, Pandoc,
 and figure-font identities used for the release build, and checksums the lock
 file and build scripts. Figure/PDF metadata, DOCX core and ZIP timestamps, and
-the arXiv ZIP timestamps use the fixed `2026-07-23T12:00:00Z` revision reproducibility
+the arXiv ZIP timestamps use the fixed `2026-07-24T12:00:00Z` revision reproducibility
 epoch, so repeated builds in the pinned environment are byte-identical.
 
 ## Reproduce the underlying measurements
@@ -83,9 +84,12 @@ authorized access to source revision
 `69cacd7f5c01cec311aec05efa8e66edc7a117ca`. Re-running the Terminal-Bench pilot
 also requires the benchmark containers and the documented model provider. No
 production credential or unredacted trace is included here. Re-running the
-provider-backed coordination-proxy comparison or hybrid tool-selection evaluation also
-requires access-controlled revision `705abdce8c7dbeddca7988be8740d03977565fee`,
-its fixed fixtures, and the bound provider/model environment.
+earlier provider-backed coordination-proxy comparison or hybrid tool-selection
+evaluation requires access-controlled revision
+`705abdce8c7dbeddca7988be8740d03977565fee`. Re-running the two-order
+counterbalanced comparison requires access-controlled revision
+`0ec152a41071347cff0f5d89d19c20f2c5409ec0`, its fixed fixtures, and the bound
+provider/model environment.
 
 ## arXiv submission note
 

@@ -4,19 +4,19 @@ This repository publishes reviewed, redacted Praxa benchmark methods and evidenc
 It contains the public artifact package for the following preprint:
 
 > Stefan Creadore. **From Proposal to Verified Effect: Praxa, an Evidence-Bound
-> Harness for Governed AI Agent Execution.** Praxa Labs, July 22, 2026; revised July 23, 2026.
+> Harness for Governed AI Agent Execution.** Praxa Labs, July 22, 2026; revised July 24, 2026.
 
 ## Read the preprint
 
-- [Release and checksums](https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.2.0)
-- [LaTeX source](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.2.0/paper/main.tex)
-- [PDF](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.2.0/praxa-harness-preprint.pdf)
-- [DOCX](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.2.0/praxa-harness-preprint.docx)
-- [arXiv source archive](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.2.0/praxa-harness-arxiv-source.zip)
-- [Reviewed aggregate evidence](https://github.com/praxa-labs/praxa-benchmarks/tree/preprint-v1.2.0/paper/data)
-- [Frozen confirmatory protocols](https://github.com/praxa-labs/praxa-benchmarks/tree/preprint-v1.2.0/paper/protocols)
-- [Pipeline improvement roadmap](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.2.0/paper/PIPELINE-IMPROVEMENT-ROADMAP.md)
-- [Reproducibility and build instructions](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.2.0/paper/README.md)
+- [Release and checksums](https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.3.0)
+- [LaTeX source](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.3.0/paper/main.tex)
+- [PDF](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.3.0/praxa-harness-preprint.pdf)
+- [DOCX](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.3.0/praxa-harness-preprint.docx)
+- [arXiv source archive](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.3.0/praxa-harness-arxiv-source.zip)
+- [Reviewed aggregate evidence](https://github.com/praxa-labs/praxa-benchmarks/tree/preprint-v1.3.0/paper/data)
+- [Frozen confirmatory protocols](https://github.com/praxa-labs/praxa-benchmarks/tree/preprint-v1.3.0/paper/protocols)
+- [Pipeline improvement roadmap](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.3.0/paper/PIPELINE-IMPROVEMENT-ROADMAP.md)
+- [Reproducibility and build instructions](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.3.0/paper/README.md)
 
 The paper reports four deliberately separate evidence lanes:
 
@@ -35,17 +35,20 @@ The paper reports four deliberately separate evidence lanes:
    is sensitive even though the success conclusion is unchanged. The integrity audit also
    corrects legacy trace counters from 3 to 13 rollbacks and from 13 to 42
    verification rounds; task outcomes are unchanged.
-3. A post-debug provider-backed coordination-proxy development comparison:
-   baseline and candidate each completed 90/90 trials (75 deterministic preflights
-   and 15 model-assisted), with mean accuracy 1.000, 9/9 recovery on hermetically
-   injected crash-after-commit cases, and zero protected violations. The
-   source-authored candidate used 21.98% fewer tokens, 20.18% lower estimated
-   endpoint cost, and 6.98% fewer steps. Cost uses a published operator-supplied
-   price binding, not a provider invoice. The p95 interval crossed zero, so no
-   latency improvement is claimed. A producer-recorded engineering benchmark
-   decision satisfies the published aggregate gate contract; it is not production
-   or serving qualification, and the production specialist/web/mobile paths were
-   not executed.
+3. A post-debug, two-order provider-backed coordination-proxy development
+   comparison: baseline and source-authored candidate each completed 180/180
+   trials (150 deterministic preflights and 30 model-assisted), with mean
+   accuracy 1.000, 18/18 recovery on hermetically injected crash-after-commit
+   cases, and zero protected violations. The candidate used 37.11% fewer
+   tokens, 33.84% lower estimated endpoint cost, and 11.63% fewer steps. Cost
+   uses the operator-supplied price schedule bound when the runs executed, not
+   a provider invoice. The p95 point estimate fell 38.06%, but the 95% fixture-
+   cluster interval was [-14,814, +2,613] ms, so no latency improvement is
+   claimed. The candidate-first provider workflow retained valid evidence but
+   ended red at an inline comparison defect; a later credential-free workflow
+   repaired the comparator and reverified both checksum-bound order artifacts.
+   The result is not production or serving qualification, and the production
+   specialist/web/mobile paths were not executed.
 4. Deployed source/configuration evidence for bounded reflection, recall
    accounting, memory compilation, and tool-health feedback, plus a
    non-confirmatory development evaluation of hybrid tool selection. The 114
@@ -99,6 +102,6 @@ binding where applicable, metric definition, limitations, and evidence class.
   howpublished = {Praxa Labs preprint},
   year         = {2026},
   month        = jul,
-  url          = {https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.2.0}
+  url          = {https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.3.0}
 }
 ```

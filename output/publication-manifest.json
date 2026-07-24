@@ -4,9 +4,9 @@
   "author": "Stefan Creadore",
   "affiliation": "Praxa Labs",
   "publication_date": "2026-07-22",
-  "revision_date": "2026-07-23",
-  "publication_version": "1.2.0",
-  "reproducibility_epoch_utc": "2026-07-23T12:00:00+00:00",
+  "revision_date": "2026-07-24",
+  "publication_version": "1.3.0",
+  "reproducibility_epoch_utc": "2026-07-24T12:00:00+00:00",
   "tools": {
     "tectonic": "tectonic 0.15.0",
     "pandoc": "pandoc 3.10",
@@ -39,24 +39,24 @@
   },
   "sources": {
     "README.md": {
-      "sha256": "46fb366abe1fff4a09cdc8c9effa418a6f33f848a512d53392e1df4dfb7f330b",
-      "bytes": 6366
+      "sha256": "a3fc972b9d1b6e412ca01cac929a1e141db1c2353e76b8ca18064883a0777ef5",
+      "bytes": 6608
     },
     "CITATION.cff": {
-      "sha256": "edaae0720e604236a199b2d95ff565129f81f3505c7358c6cb47160384f88c16",
+      "sha256": "d8f2fe1f86dcf477273bdb86a5290325f3239f8ec09deff4c11c44dfbac57b04",
       "bytes": 932
     },
     "paper/README.md": {
-      "sha256": "3ef6eda65b03a17938097802be8b2e1d8066a3203dac98f649d1e849bb4adc82",
-      "bytes": 6362
+      "sha256": "0976286b2b24a7691c30a27196d76c095383ee032c2d32ff86c5ba645ee70500",
+      "bytes": 6892
     },
     "paper/PIPELINE-IMPROVEMENT-ROADMAP.md": {
       "sha256": "f21ca3446020548b4e713a8ce4c78feb8ea784cd966835c5a5f49ecadcf125cd",
       "bytes": 11554
     },
     "paper/main.tex": {
-      "sha256": "f85cf53a339fc5f704a6186126a8592dbadc3aafff9fa31ba6ea2caf43e8a7b6",
-      "bytes": 92688
+      "sha256": "f653b080dd00bb468c58da8e1a7a8cca62854393ab5cc348355f02a72aeb0f0d",
+      "bytes": 94717
     },
     "paper/references.bib": {
       "sha256": "3dd16eb49eb39b8257f5a545fac5fe34a3ef28627a577ca12fbebb30389a408d",
@@ -81,6 +81,10 @@
     "paper/data/pilot-integrity-audit.json": {
       "sha256": "0408a686e4eb3050ae45ce4b2158fb52deff058ad505c277d6d2b5b8e3bdf875",
       "bytes": 10841
+    },
+    "paper/data/provider-specialist-counterbalanced-confirmation.json": {
+      "sha256": "ffee0228e0c147d1a0c64e875a0e7ace4528589e92f8b20390f7d051eec53eb6",
+      "bytes": 8234
     },
     "paper/data/provider-specialist-run-history.json": {
       "sha256": "238e5051830673fb5c79617c855453b3115a430966a7bf0ce14b131f4d537ca3",
@@ -159,15 +163,15 @@
       "bytes": 44129
     },
     "paper/scripts/build_figures.py": {
-      "sha256": "5fb5dae077b3bb6672e0f6cf290190f37d99dd3d971b6de6c0b7bfd9450e1630",
-      "bytes": 20184
+      "sha256": "6f22f55f65c2076e33367b898438293030b635feb5f03c9f6d4fac5a38c972a0",
+      "bytes": 20196
     },
     "paper/scripts/build_publication.py": {
-      "sha256": "0defb978b14a8bee7bee8f0365d860a589abddb922e544038251146a1ca59b49",
+      "sha256": "41040d414d661718f2b9722977feb267682adcc5a311cb5f77901d4cfade8dd4",
       "bytes": 8346
     },
     "paper/scripts/finish_docx.py": {
-      "sha256": "075546c53cb8cd033f2b620e1dfc49219a9516faadae4154410945875f8393e6",
+      "sha256": "7b4339d3501df1001880eff2bc0db274921fd6dfa22e81a72aab5dec6c3d29a7",
       "bytes": 8989
     },
     "paper/scripts/make_contact_sheet.py": {
@@ -175,54 +179,54 @@
       "bytes": 2052
     },
     "paper/scripts/validate_publication.py": {
-      "sha256": "88e1235b5b62949d5205252e33ee58de675a20da6269545e257048a028ae289e",
-      "bytes": 54519
+      "sha256": "164be3a25bc1fcfc00382f59c236c7788525367fb3a964abe735d75b9c5cca61",
+      "bytes": 63422
     },
     "paper/figures/architecture.pdf": {
-      "sha256": "5ab7bc88b24843e36dc3929899c1762f3c6415cf051ae8975cda6a4dfb4909e6",
+      "sha256": "942ea6b9c8ca47d4c385ea27940653deba81fcc86deb35281d7f8d85b7c75326",
       "bytes": 23653
     },
     "paper/figures/coverage.pdf": {
-      "sha256": "8302a35b7758c3081b10ba948028c2d6aa2665b686ca99a2305b38dbe03f793f",
+      "sha256": "226c429971582cc65603b0ceffec57b1aa9f5123145ba82ad204c7682480e086",
       "bytes": 21094
     },
     "paper/figures/development-efficiency.pdf": {
-      "sha256": "edb02a70f97a214bdd7daf4441949c6a6b01130211058ef5c8c5f4549518f46c",
-      "bytes": 25295
+      "sha256": "580ebfdd8253d29f387710032e4a6ba1128679c1870e04130d0d7ef6a5da9cc4",
+      "bytes": 25659
     },
     "paper/figures/evidence-ladder.pdf": {
-      "sha256": "ea7689a33cfce338d609ae9dfc00094560082f928cdc854f4ad91a14af843175",
-      "bytes": 25760
+      "sha256": "59d6f48a7d7a9dd098f9d136ff85b2011a6665a0127e122c493283e989e865dc",
+      "bytes": 26128
     },
     "paper/figures/multi-runtime-utilization.pdf": {
-      "sha256": "0346f9abbdae34436871137a8f56ce660bcdca457830d39005286be111823036",
+      "sha256": "a1dc013b8992eeb6ead8c3dc5891cc7d074b497f05094814833e6ec56696e9ab",
       "bytes": 21487
     },
     "paper/figures/terminal-bench-pilot.pdf": {
-      "sha256": "2dfc14f6703fd0cea1cd95ecb92358afcb7d77a4829bff75b4d0781ddda04495",
+      "sha256": "8fe9eaa1f6308817deb7ecb73d9981bc27adf7c4a3958bf9fea9529a0fca7abc",
       "bytes": 26786
     },
     "paper/figures/terminal-bench-task-deltas.pdf": {
-      "sha256": "b1a6da1b6ac63e340d3674f3ec57ae9cca4f7a5b8e98179faf3e8f9326784d0b",
+      "sha256": "61c18e231357f1ab483d67de95e308ae6d25ea5121b94df124cb2d8d9103346e",
       "bytes": 18309
     },
     "paper/figures/test-evidence.pdf": {
-      "sha256": "72162b02edbd826facf4bf41fc7c6e9836b1c234a1d353885ebd9b61f3fcb0bc",
+      "sha256": "a4fe912a3796a3fac154bc93beb47d580aac6303b31cac126e78d8b0f8db55d9",
       "bytes": 18348
     }
   },
   "artifacts": {
     "output/pdf/praxa-harness-preprint.pdf": {
-      "sha256": "af450fa33a8521d62f9ce9bacdaf8ea5df255067251aae87f9fac12b1b0eb53e",
-      "bytes": 347549
+      "sha256": "153b353bf058fb5023f5d3f67382d65fd94fee9b5788733cf8fa01a5e3db38fb",
+      "bytes": 349508
     },
     "output/doc/praxa-harness-preprint.docx": {
-      "sha256": "615e19bda5b8b47d6464be29d6500faff890f98fb73b1b0b51d300318ef6ee86",
-      "bytes": 227944
+      "sha256": "abbc13eca445fa50f4d9288f890576291ef843c6ee00d32b27cff32a6585502d",
+      "bytes": 229500
     },
     "output/arxiv/praxa-harness-arxiv-source.zip": {
-      "sha256": "4a33dd809991ac2f0bee1510c4b2db72e1f6b8da0c4bb45cf520ca0982edb195",
-      "bytes": 200957
+      "sha256": "6361d7303dd41f0aec64075e87b6c50c961775b04d720d1445edd64548528a8f",
+      "bytes": 202329
     }
   }
 }

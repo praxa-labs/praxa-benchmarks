@@ -230,7 +230,7 @@ def finish(path: Path) -> None:
     document.core_properties.keywords = (
         "AI agents, agent harness, authorization, external-effect verification, reconciliation, benchmark evaluation"
     )
-    document.core_properties.comments = "Praxa Labs preprint dated July 22, 2026; revised July 23, 2026"
+    document.core_properties.comments = "Praxa Labs preprint dated July 22, 2026; revised July 24, 2026"
     document.core_properties.created = publication_timestamp
     document.core_properties.modified = publication_timestamp
 

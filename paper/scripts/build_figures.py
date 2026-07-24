@@ -24,7 +24,7 @@ RED = "#A23B3B"
 GRAY = "#65717C"
 LIGHT = "#EEF2F5"
 WHITE = "#FFFFFF"
-FIGURE_TIMESTAMP = datetime(2026, 7, 23, 12, 0, 0, tzinfo=timezone.utc)
+FIGURE_TIMESTAMP = datetime(2026, 7, 24, 12, 0, 0, tzinfo=timezone.utc)
 
 
 def load_json(name: str) -> dict:
@@ -282,7 +282,7 @@ def task_deltas() -> None:
 
 
 def development_efficiency() -> None:
-    provider = load_json("provider-specialist-run-history.json")["retained_comparison"]
+    provider = load_json("provider-specialist-counterbalanced-confirmation.json")
     selection = load_json("learning-loop-tool-selection.json")[
         "hybrid_tool_selection_development_evaluation"
     ]
@@ -292,7 +292,7 @@ def development_efficiency() -> None:
     ax = axes[0]
     labels = ["Tokens", "Estimated\nendpoint cost", "Steps"]
     baseline = provider["baseline"]
-    candidate = provider["candidate"]
+    candidate = provider["candidate_result"]
     relative = [
         100 * candidate["total_tokens"] / baseline["total_tokens"],
         100
@@ -362,7 +362,7 @@ def development_efficiency() -> None:
     fig.text(
         0.25,
         0.105,
-        "Coordination proxy: each arm 75 deterministic + 15 model-assisted",
+        "Two-order coordination proxy: each arm 150 deterministic + 30 model-assisted",
         ha="center",
         color=NAVY,
         fontsize=8.4,
@@ -415,7 +415,7 @@ def evidence_ladder() -> None:
         (
             2.75,
             "Recursive specialist",
-            "705abdce",
+            "0ec152a4",
             {2: (GOLD, "MEASURED"), 3: (TEAL, "PASSED")},
         ),
         (2.00, "Learning-loop wiring", "705abdce", {0: (BLUE, "BOUND"), 1: (TEAL, "REV MATCH")}),

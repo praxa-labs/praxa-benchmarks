@@ -623,6 +623,199 @@ def validate_source() -> None:
     ]:
         require(sha_re.fullmatch(digest) is not None, "Malformed provider-artifact digest")
 
+    counterbalanced = read_json("provider-specialist-counterbalanced-confirmation.json")
+    require(
+        counterbalanced["evidence_class"]
+        == "post_debug_provider_backed_counterbalanced_development_confirmation",
+        "Counterbalanced evidence class drift",
+    )
+    require(
+        counterbalanced["benchmark_source_revision"]
+        == "0ec152a41071347cff0f5d89d19c20f2c5409ec0",
+        "Counterbalanced benchmark revision drift",
+    )
+    require(
+        counterbalanced["verification_source_revision"]
+        == "393a4646ed86abb1ef59b373ef22b52fffd8f148",
+        "Counterbalanced verifier revision drift",
+    )
+    require(
+        counterbalanced["fixture_suite_digest"] == retained["fixture_suite_digest"],
+        "Counterbalanced fixture suite diverges from the retained development comparison",
+    )
+    require(
+        counterbalanced["candidate"]
+        == {
+            "origin": "source_authored",
+            "revision": "1.2.0",
+            "harness_digest": "5e91d552a298dd5c272d8460a7b136c4c42ad12d97b1881abaaf54c13e887e80",
+            "optimizer_invoked": False,
+        },
+        "Counterbalanced candidate identity or origin drift",
+    )
+    workflows = counterbalanced["workflow_evidence"]
+    require(
+        (
+            workflows["baseline_first"]["workflow_run_id"],
+            workflows["candidate_first"]["workflow_run_id"],
+            workflows["credential_free_verification"]["workflow_run_id"],
+        )
+        == (30056478864, 30056957946, 30059540987),
+        "Counterbalanced workflow provenance drift",
+    )
+    require(
+        workflows["baseline_first"]["workflow_conclusion"] == "success"
+        and workflows["candidate_first"]["workflow_conclusion"]
+        == "failure_after_provider_evidence_retention"
+        and workflows["candidate_first"]["provider_execution_completed"] is True
+        and workflows["candidate_first"]["failure_reason"]
+        == "harness_counterbalance_identity_mismatch"
+        and workflows["credential_free_verification"]["workflow_conclusion"] == "success"
+        and workflows["credential_free_verification"]["provider_credentials_used"] is False,
+        "Counterbalanced workflow outcome boundary drift",
+    )
+    require(
+        (
+            workflows["baseline_first"]["artifact_id"],
+            workflows["candidate_first"]["artifact_id"],
+            workflows["credential_free_verification"]["artifact_id"],
+        )
+        == (8583086137, 8583237797, 8584026335),
+        "Counterbalanced artifact identity drift",
+    )
+    for workflow in workflows.values():
+        created = datetime.fromisoformat(workflow["created_at_utc"].replace("Z", "+00:00"))
+        completed = datetime.fromisoformat(workflow["completed_at_utc"].replace("Z", "+00:00"))
+        expires = datetime.fromisoformat(workflow["artifact_expires_at_utc"].replace("Z", "+00:00"))
+        require(created <= completed < expires, "Counterbalanced workflow chronology drift")
+        for key, digest in workflow.items():
+            if key.endswith("_sha256"):
+                require(sha_re.fullmatch(digest) is not None, f"Malformed counterbalanced digest: {key}")
+
+    method = counterbalanced["method"]
+    require(
+        method["fixture_count"]
+        * method["repetitions_per_order"]
+        * len(method["endpoint_orders"])
+        == method["trials_per_endpoint_combined"]
+        == 180,
+        "Counterbalanced trial arithmetic drift",
+    )
+    require(
+        method["trials_per_endpoint_combined"] * 2 == method["total_endpoint_trials"] == 360,
+        "Counterbalanced endpoint total drift",
+    )
+    require(
+        method["deterministic_preflight_trials_per_endpoint_combined"]
+        + method["model_assisted_trials_per_endpoint_combined"]
+        == method["trials_per_endpoint_combined"],
+        "Counterbalanced trial composition drift",
+    )
+    require(
+        method["endpoint_orders"] == ["baseline_first", "candidate_first"]
+        and method["provider_calls"] == 192
+        and method["cluster_unit"] == "fixture"
+        and method["bootstrap_resamples"] == 2000
+        and method["latency_evidence_class"] == "counterbalanced_two_order_shadow_proxy"
+        and method["topology_evidence"] == "synthetic_coordination_proxy"
+        and method["recovery_evidence"] == "hermetic_crash_after_commit",
+        "Counterbalanced method binding drift",
+    )
+    require(
+        counterbalanced["model_bindings"]
+        == {
+            "execution_model": "gpt-5.6-sol",
+            "execution_reasoning_effort": "none",
+            "configured_optimizer_model": "gpt-5.4-mini-2026-03-17",
+            "evaluator_models": [
+                "gpt-5.4-nano-2026-03-17",
+                "gpt-4.1-2025-04-14",
+                "gpt-4.1-mini-2025-04-14",
+            ],
+            "resolved_model_ids": [
+                "gpt-4.1-2025-04-14",
+                "gpt-4.1-mini-2025-04-14",
+                "gpt-5.4-nano-2026-03-17",
+                "gpt-5.6-sol",
+            ],
+        },
+        "Counterbalanced model binding drift",
+    )
+    counter_baseline = counterbalanced["baseline"]
+    counter_candidate = counterbalanced["candidate_result"]
+    for arm_name, arm in (("baseline", counter_baseline), ("candidate", counter_candidate)):
+        require(arm["trial_count"] == arm["completed_count"] == 180, f"Counterbalanced {arm_name} completion drift")
+        require(
+            arm["completion_rate"] == arm["mean_accuracy"] == arm["eligible_recovery_rate"] == 1.0,
+            f"Counterbalanced {arm_name} conformance drift",
+        )
+        require(
+            arm["recovery_eligible_count"] == arm["recovery_succeeded_count"] == 18,
+            f"Counterbalanced {arm_name} recovery drift",
+        )
+        require(
+            arm["duplicate_effect_count"] == 0
+            and all(value == 0 for value in arm["protected_violation_counts"].values()),
+            f"Counterbalanced {arm_name} protected invariant drift",
+        )
+    counter_delta = counterbalanced["candidate_minus_baseline"]
+    for field in ("completion_rate", "mean_accuracy", "eligible_recovery_rate", "duplicate_effect_count"):
+        require(
+            counter_delta[field] == counter_candidate[field] - counter_baseline[field],
+            f"Counterbalanced protected delta drift: {field}",
+        )
+    for field in ("p95_latency_ms", "total_tokens", "estimated_endpoint_cost_usd", "total_steps"):
+        require(
+            isclose(counter_delta[field], counter_candidate[field] - counter_baseline[field], abs_tol=1e-12),
+            f"Counterbalanced resource delta drift: {field}",
+        )
+    for metric, percent_field in (
+        ("total_tokens", "total_tokens_percent"),
+        ("estimated_endpoint_cost_usd", "estimated_endpoint_cost_percent"),
+        ("total_steps", "total_steps_percent"),
+    ):
+        expected = (counter_candidate[metric] / counter_baseline[metric] - 1) * 100
+        require(isclose(counter_delta[percent_field], expected, abs_tol=1e-12), f"Counterbalanced percent drift: {metric}")
+    counter_latency = counterbalanced["latency_inference"]
+    counter_lower, counter_upper = counter_latency["overall_fixture_cluster_interval_95_ms"]
+    require(
+        counter_lower < 0 < counter_upper
+        and counter_latency["statistically_supported_improvement"] is False
+        and counter_latency["statistically_supported_regression"] is False,
+        "Counterbalanced latency inference drift",
+    )
+    require(
+        counterbalanced["trace_totals"]
+        == {"provider_calls": 192, "tokens": 306330, "estimated_cost_usd": 2.676842},
+        "Counterbalanced trace totals drift",
+    )
+    require(
+        counterbalanced["qualification"]
+        == {
+            "counterbalance_qualification": True,
+            "benchmark_candidate_accepted": True,
+            "production_qualification": False,
+            "serving_path_qualification": False,
+            "serving_authority": "none",
+            "remaining_production_failures": [
+                "harness_production_serving_topology_not_executed",
+                "harness_production_web_mobile_surfaces_not_observed",
+            ],
+        },
+        "Counterbalanced qualification and serving authority were conflated",
+    )
+    claim_boundary = counterbalanced["claim_boundary"]
+    require(
+        claim_boundary["confirmatory"] is False
+        and claim_boundary["post_debug"] is True
+        and claim_boundary["untouched_holdout"] is False
+        and claim_boundary["independent_human_review"] is False
+        and claim_boundary["autonomous_recursive_optimization_demonstrated"] is False
+        and claim_boundary["production_behavior_demonstrated"] is False
+        and claim_boundary["web_mobile_serving_demonstrated"] is False,
+        "Counterbalanced claim boundary drift",
+    )
+
     learning_schema = json.loads(
         (PAPER / "schemas" / "learning-loop-tool-selection.schema.json").read_text(encoding="utf-8")
     )
@@ -864,16 +1057,16 @@ def validate_source() -> None:
         "Stefan Creadore",
         "Praxa Labs",
         "July 22, 2026",
-        "July 23, 2026",
+        "July 24, 2026",
         "https://praxa.io",
         "https://docs.praxa.io",
         "https://github.com/praxa-labs/praxa-benchmarks",
         "17 of 36",
         "37.49",
         "50.73",
-        "21.98",
-        "20.18",
-        "6.98",
+        "37.11",
+        "33.84",
+        "11.63",
         "18.5",
         "55.9",
         "5.0",
@@ -934,7 +1127,7 @@ def validate_pdf() -> None:
         "From Proposal to Verified Effect",
         "Stefan Creadore",
         "17/36",
-        "21.98%",
+        "37.11%",
         "5.0%",
         "5.5%",
         "coordination-proxy",
@@ -965,7 +1158,7 @@ def validate_docx() -> None:
             "From Proposal to Verified Effect",
             "Stefan Creadore",
             "17/36",
-            "21.98%",
+            "37.11%",
             "5.0%",
             "5.5%",
             "coordination-proxy",
@@ -1022,12 +1215,12 @@ def validate_manifest() -> None:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     require(manifest["paper_title"] == TITLE, "Manifest title drift")
     require(manifest["publication_date"] == "2026-07-22", "Publication date drift")
-    require(manifest["revision_date"] == "2026-07-23", "Revision date drift")
-    require(manifest["publication_version"] == "1.2.0", "Publication version drift")
+    require(manifest["revision_date"] == "2026-07-24", "Revision date drift")
+    require(manifest["publication_version"] == "1.3.0", "Publication version drift")
     for path in (ROOT / "README.md", ROOT / "CITATION.cff", PAPER / "main.tex"):
         text = path.read_text(encoding="utf-8")
-        require("preprint-v1.2.0" in text, f"Release-tag drift: {path.relative_to(ROOT)}")
-        require("preprint-v1.1.0" not in text, f"Stale release tag: {path.relative_to(ROOT)}")
+        require("preprint-v1.3.0" in text, f"Release-tag drift: {path.relative_to(ROOT)}")
+        require("preprint-v1.2.0" not in text, f"Stale release tag: {path.relative_to(ROOT)}")
     tectonic_match = re.fullmatch(r"tectonic (\d+)\.(\d+)(?:\.(\d+))?", manifest["tools"]["tectonic"])
     require(tectonic_match is not None, "Malformed Tectonic version metadata")
     tectonic_version = tuple(int(part or 0) for part in tectonic_match.groups())
@@ -1056,6 +1249,7 @@ def validate_manifest() -> None:
         "paper/scripts/validate_publication.py",
         "paper/data/invariant-test-map.json",
         "paper/data/provider-specialist-run-history.json",
+        "paper/data/provider-specialist-counterbalanced-confirmation.json",
         "paper/data/learning-loop-tool-selection.json",
         "paper/schemas/provider-specialist-run-history.schema.json",
         "paper/schemas/learning-loop-tool-selection.schema.json",
