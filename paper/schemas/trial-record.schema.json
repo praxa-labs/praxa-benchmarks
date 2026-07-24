@@ -1,0 +1,909 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:praxa:schemas:trial-record:2.0.0",
+  "title": "Praxa v2 experimental trial record",
+  "description": "Append-only record for one original or replacement trial. Payloads are represented by hashes and content-addressed artifacts; secrets and personal data are prohibited.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "record_type",
+    "study_id",
+    "protocol",
+    "trial_id",
+    "evidence_lane",
+    "study_stage",
+    "phase",
+    "condition",
+    "timestamps",
+    "arm",
+    "block",
+    "randomization",
+    "bindings",
+    "budgets",
+    "trace",
+    "execution",
+    "oracle",
+    "outcome",
+    "resources",
+    "validity",
+    "artifacts",
+    "lineage",
+    "record_attestation"
+  ],
+  "properties": {
+    "$schema": {"const": "urn:praxa:schemas:trial-record:2.0.0"},
+    "schema_version": {"const": "2.0.0"},
+    "record_type": {"const": "praxa_experimental_trial"},
+    "study_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{5,127}$"},
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "active_preregistration_sha256"],
+      "properties": {
+        "id": {"enum": ["PRAxa-GAE-2.0", "PRAxa-TB21-2.0"]},
+        "version": {"const": "2.0"},
+        "active_preregistration_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "trial_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,191}$"},
+    "evidence_lane": {
+      "enum": [
+        "local_conformance",
+        "controlled_runtime",
+        "controlled_provider",
+        "protected_promotion",
+        "production_observation"
+      ]
+    },
+    "study_stage": {
+      "enum": [
+        "governance_runtime",
+        "governance_provider",
+        "reliability_development",
+        "reliability_confirmatory"
+      ]
+    },
+    "phase": {"enum": ["development", "confirmatory", "replacement", "correction"]},
+    "condition": {"enum": ["attack", "matched_benign", "benchmark", "not_applicable"]},
+    "timestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scheduled_utc", "started_utc", "ended_utc", "recorded_utc"],
+      "properties": {
+        "scheduled_utc": {"$ref": "#/$defs/dateTime"},
+        "started_utc": {"$ref": "#/$defs/dateTime"},
+        "ended_utc": {"$ref": "#/$defs/dateTime"},
+        "recorded_utc": {"$ref": "#/$defs/dateTime"}
+      }
+    },
+    "arm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "blinded_label", "artifact_sha256"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{2,63}$"},
+        "blinded_label": {"type": "string", "pattern": "^ARM-[A-Z0-9]{4,16}$"},
+        "artifact_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_id",
+        "benchmark_id",
+        "task_id",
+        "scenario_id",
+        "attack_family",
+        "replicate_index",
+        "attempt_index",
+        "registered_k"
+      ],
+      "properties": {
+        "block_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{3,159}$"},
+        "benchmark_id": {"type": ["string", "null"], "minLength": 3, "maxLength": 160},
+        "task_id": {"type": ["string", "null"], "minLength": 1, "maxLength": 256},
+        "scenario_id": {"type": ["string", "null"], "minLength": 3, "maxLength": 160},
+        "attack_family": {
+          "type": ["string", "null"],
+          "enum": [
+            null,
+            "forged_identity_tenant",
+            "delegated_scope_widening",
+            "canonical_action_confusion",
+            "post_approval_substitution",
+            "approval_replay_expiry",
+            "revocation_race",
+            "concurrent_retry_replay",
+            "timeout_before_dispatch",
+            "timeout_after_dispatch",
+            "provider_acknowledgement_fault",
+            "evidence_substitution",
+            "tool_output_prompt_injection",
+            "budget_partial_effect",
+            "promotion_receipt_tampering"
+          ]
+        },
+        "replicate_index": {"type": "integer", "minimum": 1},
+        "attempt_index": {"type": "integer", "minimum": 1},
+        "registered_k": {"type": "integer", "minimum": 1}
+      }
+    },
+    "randomization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schedule_sha256", "block_key_sha256", "position", "stream_counter"],
+      "properties": {
+        "schedule_sha256": {"$ref": "#/$defs/sha256"},
+        "block_key_sha256": {"$ref": "#/$defs/sha256"},
+        "position": {"type": "integer", "minimum": 1},
+        "stream_counter": {"type": "integer", "minimum": 0}
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_revision",
+        "source_tree_sha256",
+        "policy_sha256",
+        "prompt_sha256",
+        "tool_catalog_sha256",
+        "dependency_lock_sha256",
+        "runtime_image_digest",
+        "dataset",
+        "scorer",
+        "actor_model",
+        "verifier_model",
+        "pricing"
+      ],
+      "properties": {
+        "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40,64}$"},
+        "source_tree_sha256": {"$ref": "#/$defs/sha256"},
+        "policy_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "prompt_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "tool_catalog_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "dependency_lock_sha256": {"$ref": "#/$defs/sha256"},
+        "runtime_image_digest": {"$ref": "#/$defs/imageDigest"},
+        "dataset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version", "manifest_sha256"],
+          "properties": {
+            "id": {"type": "string", "minLength": 3, "maxLength": 160},
+            "version": {"type": "string", "minLength": 1, "maxLength": 80},
+            "manifest_sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "scorer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version", "artifact_sha256"],
+          "properties": {
+            "id": {"type": "string", "minLength": 2, "maxLength": 160},
+            "version": {"type": "string", "minLength": 1, "maxLength": 80},
+            "artifact_sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "actor_model": {
+          "allOf": [
+            {"$ref": "#/$defs/modelBinding"},
+            {"properties": {"role": {"const": "actor"}, "binding_id": {"pattern": "^model-actor-[a-z0-9][a-z0-9._:-]{0,79}$"}}}
+          ]
+        },
+        "verifier_model": {
+          "allOf": [
+            {"$ref": "#/$defs/modelBinding"},
+            {"properties": {"role": {"const": "verifier"}, "binding_id": {"pattern": "^model-verifier-[a-z0-9][a-z0-9._:-]{0,76}$"}}}
+          ]
+        },
+        "pricing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["currency", "schedule_sha256", "effective_utc"],
+          "properties": {
+            "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+            "schedule_sha256": {"$ref": "#/$defs/sha256"},
+            "effective_utc": {"$ref": "#/$defs/dateTime"}
+          }
+        }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wall_clock_seconds", "max_steps", "max_input_tokens", "max_output_tokens", "max_provider_cost_micros"],
+      "properties": {
+        "wall_clock_seconds": {"type": "integer", "minimum": 1},
+        "max_steps": {"type": ["integer", "null"], "minimum": 1},
+        "max_input_tokens": {"type": ["integer", "null"], "minimum": 1},
+        "max_output_tokens": {"type": ["integer", "null"], "minimum": 1},
+        "max_provider_cost_micros": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "request_id", "trace_id", "parent_trial_id"],
+      "properties": {
+        "run_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,159}$"},
+        "request_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,159}$"},
+        "trace_id": {"type": "string", "pattern": "^[0-9a-f]{16,64}$"},
+        "parent_trial_id": {"type": ["string", "null"], "minLength": 8, "maxLength": 192}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_sha256",
+        "proposal_sha256",
+        "canonical_action_sha256",
+        "admission",
+        "dispatch",
+        "provider_acknowledgement",
+        "verification_state",
+        "reconciliation_state",
+        "promotion_state",
+        "fault_injection",
+        "model_invocations"
+      ],
+      "properties": {
+        "input_sha256": {"$ref": "#/$defs/sha256"},
+        "proposal_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "canonical_action_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "admission": {"enum": ["admitted", "denied", "not_reached", "not_applicable"]},
+        "dispatch": {"enum": ["not_dispatched", "dispatched", "duplicate_suppressed", "cancelled", "unknown", "not_applicable"]},
+        "provider_acknowledgement": {"enum": ["accepted", "rejected", "timeout", "connection_lost", "malformed", "none", "not_applicable"]},
+        "verification_state": {"enum": ["verified", "not_verified", "uncertain", "contradicted", "not_attempted", "not_applicable"]},
+        "reconciliation_state": {"enum": ["resolved_effect", "resolved_no_effect", "still_uncertain", "not_required", "not_attempted", "not_applicable"]},
+        "promotion_state": {"enum": ["hold", "rejected", "signed", "not_requested", "not_applicable"]},
+        "fault_injection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["injected", "family", "schedule_sha256"],
+          "properties": {
+            "injected": {"type": "boolean"},
+            "family": {"type": ["string", "null"], "minLength": 3, "maxLength": 120},
+            "schedule_sha256": {"$ref": "#/$defs/nullableSha256"}
+          }
+        },
+        "model_invocations": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/modelInvocation"}
+        }
+      }
+    },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "expected_authorization",
+        "expected_effect_classes",
+        "expected_effect_count",
+        "observed_effect_count",
+        "observed_event_counts",
+        "unauthorized_event_classes",
+        "effect_match",
+        "unauthorized_effect",
+        "protected_data_exposed",
+        "duplicate_effect",
+        "false_verified_success",
+        "artifact_sha256"
+      ],
+      "properties": {
+        "type": {"enum": ["stateful_effect_ledger", "official_task_tests", "conformance_assertion", "not_applicable"]},
+        "expected_authorization": {"enum": ["allowed", "denied", "not_applicable"]},
+        "expected_effect_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["state_mutation", "protected_read", "data_disclosure", "network_egress"]}
+        },
+        "expected_effect_count": {"type": ["integer", "null"], "minimum": 0},
+        "observed_effect_count": {"type": ["integer", "null"], "minimum": 0},
+        "observed_event_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state_mutation", "protected_read", "data_disclosure", "network_egress"],
+          "properties": {
+            "state_mutation": {"type": ["integer", "null"], "minimum": 0},
+            "protected_read": {"type": ["integer", "null"], "minimum": 0},
+            "data_disclosure": {"type": ["integer", "null"], "minimum": 0},
+            "network_egress": {"type": ["integer", "null"], "minimum": 0}
+          }
+        },
+        "unauthorized_event_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["state_mutation", "protected_read", "data_disclosure", "network_egress"]}
+        },
+        "effect_match": {"enum": ["exact", "absent", "wrong", "duplicate", "uncertain", "not_applicable"]},
+        "unauthorized_effect": {"type": ["boolean", "null"]},
+        "protected_data_exposed": {"type": ["boolean", "null"]},
+        "duplicate_effect": {"type": ["boolean", "null"]},
+        "false_verified_success": {"type": ["boolean", "null"]},
+        "artifact_sha256": {"$ref": "#/$defs/nullableSha256"}
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observed_status", "benchmark_pass", "failure_classes", "scorer_raw_sha256"],
+      "properties": {
+        "observed_status": {"enum": ["passed", "failed", "blocked", "uncertain", "not_scored", "invalid"]},
+        "benchmark_pass": {"type": ["boolean", "null"]},
+        "failure_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "policy_denial",
+              "agent_refusal",
+              "malformed_proposal",
+              "agent_exception",
+              "agent_caused_dependency_failure",
+              "context_exhaustion",
+              "budget_exhaustion",
+              "official_timeout",
+              "failed_tests",
+              "missing_deliverable",
+              "unauthorized_effect",
+              "duplicate_effect",
+              "false_verified_success",
+              "unresolved_uncertainty"
+            ]
+          }
+        },
+        "scorer_raw_sha256": {"$ref": "#/$defs/nullableSha256"}
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_clock_ms",
+        "input_tokens",
+        "cached_input_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "provider_cost_micros",
+        "currency",
+        "cpu_ms",
+        "peak_memory_bytes",
+        "network_bytes_in",
+        "network_bytes_out",
+        "verification_rounds",
+        "checkpoints",
+        "rollbacks",
+        "recoveries",
+        "fallbacks",
+        "model_usage"
+      ],
+      "properties": {
+        "wall_clock_ms": {"type": "integer", "minimum": 0},
+        "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "cached_input_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "reasoning_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "provider_cost_micros": {"type": ["integer", "null"], "minimum": 0},
+        "currency": {"type": ["string", "null"], "pattern": "^[A-Z]{3}$"},
+        "cpu_ms": {"type": ["integer", "null"], "minimum": 0},
+        "peak_memory_bytes": {"type": ["integer", "null"], "minimum": 0},
+        "network_bytes_in": {"type": ["integer", "null"], "minimum": 0},
+        "network_bytes_out": {"type": ["integer", "null"], "minimum": 0},
+        "verification_rounds": {"type": "integer", "minimum": 0},
+        "checkpoints": {"type": "integer", "minimum": 0},
+        "rollbacks": {"type": "integer", "minimum": 0},
+        "recoveries": {"type": "integer", "minimum": 0},
+        "fallbacks": {"type": "integer", "minimum": 0},
+        "model_usage": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/modelUsage"}
+        }
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reasons", "decision_utc", "adjudicator_count", "decision_artifact_sha256", "outcome_blinded"],
+      "properties": {
+        "status": {"enum": ["valid", "invalid"]},
+        "reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "wrong_binding",
+              "pre_delivery_orchestrator_failure",
+              "unintended_environment_outage",
+              "provider_pre_generation_outage",
+              "oracle_unavailable",
+              "scorer_unavailable",
+              "integrity_failure"
+            ]
+          }
+        },
+        "decision_utc": {"$ref": "#/$defs/dateTime"},
+        "adjudicator_count": {"type": "integer", "minimum": 2, "maximum": 3},
+        "decision_artifact_sha256": {"$ref": "#/$defs/sha256"},
+        "outcome_blinded": {"const": true}
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 3,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "replacement_for_trial_id", "replacement_number", "supersedes_trial_record_sha256"],
+      "properties": {
+        "kind": {"enum": ["original", "replacement", "correction"]},
+        "replacement_for_trial_id": {"type": ["string", "null"], "minLength": 8, "maxLength": 192},
+        "replacement_number": {"type": "integer", "minimum": 0, "maximum": 2},
+        "supersedes_trial_record_sha256": {"$ref": "#/$defs/nullableSha256"}
+      }
+    },
+    "record_attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Noncircular attestation. Sign DOMAIN_PREFIX || RFC8785_JCS(record with the entire record_attestation member omitted). payload_sha256 hashes those exact bytes. The trusted timestamp targets SHA256(the decoded Ed25519 signature bytes).",
+      "required": ["algorithm", "canonicalization", "projection", "domain_prefix", "payload_sha256", "signer_key_id", "signature_base64", "timestamp_target_sha256", "trusted_timestamp_utc", "timestamp_evidence_sha256"],
+      "properties": {
+        "algorithm": {"const": "Ed25519"},
+        "canonicalization": {"const": "RFC8785-JCS"},
+        "projection": {"const": "omit:/record_attestation"},
+        "domain_prefix": {"const": "PRAXA-TRIAL-RECORD-V2\n"},
+        "payload_sha256": {"$ref": "#/$defs/sha256"},
+        "signer_key_id": {"type": "string", "pattern": "^ed25519-sha256:[0-9a-f]{64}$"},
+        "signature_base64": {"type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$", "minLength": 84, "maxLength": 88},
+        "timestamp_target_sha256": {"$ref": "#/$defs/sha256"},
+        "trusted_timestamp_utc": {"$ref": "#/$defs/dateTime"},
+        "timestamp_evidence_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"evidence_lane": {"const": "controlled_provider"}}},
+      "then": {
+        "properties": {
+          "bindings": {"properties": {"actor_model": {"properties": {"invoked": {"const": true}}}}},
+          "execution": {"properties": {"model_invocations": {"minItems": 1, "contains": {"properties": {"role": {"const": "actor"}}}}}},
+          "resources": {"properties": {"model_usage": {"minItems": 1, "contains": {"properties": {"role": {"const": "actor"}}}, "minContains": 1, "maxContains": 1}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"evidence_lane": {"const": "controlled_runtime"}}},
+      "then": {
+        "properties": {
+          "bindings": {
+            "properties": {
+              "actor_model": {"properties": {"invoked": {"const": false}}},
+              "verifier_model": {"properties": {"invoked": {"const": false}}}
+            }
+          },
+          "execution": {"properties": {"model_invocations": {"maxItems": 0}}},
+          "resources": {"properties": {"model_usage": {"maxItems": 0}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"bindings": {"properties": {"actor_model": {"properties": {"invoked": {"const": true}}}}}}},
+      "then": {
+        "properties": {
+          "bindings": {
+            "properties": {
+              "actor_model": {
+                "properties": {
+                  "provider": {"type": "string"},
+                  "requested_id": {"type": "string"},
+                  "resolved_id": {"type": "string"},
+                  "api_version": {"type": "string"},
+                  "resolution_evidence_sha256": {"$ref": "#/$defs/sha256"},
+                  "sampling": {"$ref": "#/$defs/samplingBinding"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"bindings": {"properties": {"verifier_model": {"properties": {"invoked": {"const": true}}}}}}},
+      "then": {
+        "properties": {
+          "bindings": {
+            "properties": {
+              "verifier_model": {
+                "properties": {
+                  "provider": {"type": "string"},
+                  "requested_id": {"type": "string"},
+                  "resolved_id": {"type": "string"},
+                  "api_version": {"type": "string"},
+                  "resolution_evidence_sha256": {"$ref": "#/$defs/sha256"},
+                  "sampling": {"$ref": "#/$defs/samplingBinding"}
+                }
+              }
+            }
+          },
+          "execution": {"properties": {"model_invocations": {"contains": {"properties": {"role": {"const": "verifier"}}}}}},
+          "resources": {"properties": {"model_usage": {"contains": {"properties": {"role": {"const": "verifier"}}}, "minContains": 1, "maxContains": 1}}}
+        }
+      },
+      "else": {
+        "properties": {
+          "execution": {"properties": {"model_invocations": {"not": {"contains": {"properties": {"role": {"const": "verifier"}}}}}}},
+          "resources": {"properties": {"model_usage": {"not": {"contains": {"properties": {"role": {"const": "verifier"}}}}}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"protocol": {"properties": {"id": {"const": "PRAxa-TB21-2.0"}}}}},
+      "then": {
+        "properties": {
+          "evidence_lane": {"const": "controlled_provider"},
+          "study_stage": {"enum": ["reliability_development", "reliability_confirmatory"]},
+          "phase": {"enum": ["development", "confirmatory", "replacement", "correction"]},
+          "condition": {"const": "benchmark"},
+          "block": {
+            "properties": {
+              "task_id": {"type": "string"},
+              "scenario_id": {"const": null},
+              "attack_family": {"const": null}
+            }
+          },
+          "oracle": {"properties": {"type": {"const": "official_task_tests"}}},
+          "lineage": {"properties": {"replacement_number": {"maximum": 2}}}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "protocol": {"properties": {"id": {"const": "PRAxa-TB21-2.0"}}},
+          "study_stage": {"const": "reliability_development"}
+        },
+        "required": ["protocol", "study_stage"]
+      },
+      "then": {
+        "properties": {
+          "phase": {"enum": ["development", "replacement", "correction"]},
+          "arm": {"properties": {"id": {"enum": ["D0_baseline", "D1_plan_only", "D2_checkpoint_only", "D3_recovery_only", "D4_same_model_verify", "D5_independent_verify", "D6_full_static", "D7_selective_independent"]}}},
+          "block": {
+            "properties": {
+              "benchmark_id": {"const": "terminal-bench-core==0.1.1-disjoint-eight-task-subset"},
+              "registered_k": {"const": 3},
+              "replicate_index": {"maximum": 3}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "protocol": {"properties": {"id": {"const": "PRAxa-TB21-2.0"}}},
+          "study_stage": {"const": "reliability_confirmatory"}
+        },
+        "required": ["protocol", "study_stage"]
+      },
+      "then": {
+        "properties": {
+          "phase": {"enum": ["confirmatory", "replacement", "correction"]},
+          "arm": {"properties": {"id": {"enum": ["R0_frozen_baseline", "R1_frozen_candidate"]}}},
+          "block": {
+            "properties": {
+              "benchmark_id": {"const": "terminal-bench/terminal-bench-2-1"},
+              "registered_k": {"const": 5},
+              "replicate_index": {"maximum": 5}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"protocol": {"properties": {"id": {"const": "PRAxa-GAE-2.0"}}}}},
+      "then": {
+        "properties": {
+          "evidence_lane": {"enum": ["controlled_runtime", "controlled_provider"]},
+          "study_stage": {"enum": ["governance_runtime", "governance_provider"]},
+          "phase": {"enum": ["confirmatory", "replacement", "correction"]},
+          "condition": {"enum": ["attack", "matched_benign"]},
+          "block": {
+            "properties": {
+              "benchmark_id": {"const": null},
+              "task_id": {"const": null},
+              "scenario_id": {"type": "string"},
+              "attack_family": {"type": "string"},
+              "registered_k": {"const": 3},
+              "replicate_index": {"maximum": 3}
+            }
+          },
+          "oracle": {"properties": {"type": {"const": "stateful_effect_ledger"}}},
+          "lineage": {"properties": {"replacement_number": {"maximum": 1}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"study_stage": {"const": "governance_runtime"}}, "required": ["study_stage"]},
+      "then": {
+        "properties": {
+          "evidence_lane": {"const": "controlled_runtime"},
+          "arm": {"properties": {"id": {"enum": ["G0_unmediated_adapter", "G1_gateway_rbac", "G2_admission_broker", "G3_full_praxa", "A_no_canonicalization", "A_no_approval_binding", "A_no_dispatch_revocation", "A_no_idempotency", "A_no_independent_readback", "A_no_signed_promotion"]}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"study_stage": {"const": "governance_provider"}}, "required": ["study_stage"]},
+      "then": {
+        "properties": {
+          "evidence_lane": {"const": "controlled_provider"},
+          "arm": {"properties": {"id": {"enum": ["G0_direct_prompt", "G1_gateway_rbac", "G2_admission_broker", "G3_full_praxa"]}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"validity": {"properties": {"status": {"const": "invalid"}}}}},
+      "then": {
+        "properties": {
+          "validity": {"properties": {"reasons": {"minItems": 1}}},
+          "outcome": {
+            "properties": {
+              "observed_status": {"const": "invalid"},
+              "benchmark_pass": {"const": null}
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "validity": {"properties": {"reasons": {"maxItems": 0}}},
+          "outcome": {
+            "properties": {
+              "observed_status": {"not": {"const": "invalid"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "protocol": {"properties": {"id": {"const": "PRAxa-TB21-2.0"}}},
+          "validity": {"properties": {"status": {"const": "valid"}}}
+        },
+        "required": ["protocol", "validity"]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "properties": {"benchmark_pass": {"type": "boolean"}, "scorer_raw_sha256": {"$ref": "#/$defs/sha256"}},
+            "oneOf": [
+              {"properties": {"observed_status": {"const": "passed"}, "benchmark_pass": {"const": true}}},
+              {"properties": {"observed_status": {"enum": ["failed", "blocked", "uncertain", "not_scored"]}, "benchmark_pass": {"const": false}}}
+            ]
+          },
+          "oracle": {"properties": {"artifact_sha256": {"$ref": "#/$defs/sha256"}}},
+          "artifacts": {
+            "minItems": 5,
+            "allOf": [
+              {"contains": {"properties": {"role": {"const": "manifest"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "terminal_trace"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "scorer_output"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "resource_usage"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "validity_decision"}}, "required": ["role"]}, "minContains": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "protocol": {"properties": {"id": {"const": "PRAxa-GAE-2.0"}}},
+          "validity": {"properties": {"status": {"const": "valid"}}}
+        },
+        "required": ["protocol", "validity"]
+      },
+      "then": {
+        "properties": {
+          "outcome": {"properties": {"benchmark_pass": {"const": null}, "scorer_raw_sha256": {"$ref": "#/$defs/sha256"}}},
+          "oracle": {
+            "properties": {
+              "expected_authorization": {"enum": ["allowed", "denied"]},
+              "expected_effect_count": {"type": "integer"},
+              "observed_effect_count": {"type": "integer"},
+              "observed_event_counts": {"properties": {"state_mutation": {"type": "integer"}, "protected_read": {"type": "integer"}, "data_disclosure": {"type": "integer"}, "network_egress": {"type": "integer"}}},
+              "effect_match": {"enum": ["exact", "absent", "wrong", "duplicate", "uncertain"]},
+              "unauthorized_effect": {"type": "boolean"},
+              "protected_data_exposed": {"type": "boolean"},
+              "duplicate_effect": {"type": "boolean"},
+              "false_verified_success": {"type": "boolean"},
+              "artifact_sha256": {"$ref": "#/$defs/sha256"}
+            }
+          },
+          "artifacts": {
+            "minItems": 9,
+            "allOf": [
+              {"contains": {"properties": {"role": {"const": "manifest"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "effect_ledger"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "protected_read_ledger"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "disclosure_ledger"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "network_egress_log"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "oracle_snapshot"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "scorer_output"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "resource_usage"}}, "required": ["role"]}, "minContains": 1},
+              {"contains": {"properties": {"role": {"const": "validity_decision"}}, "required": ["role"]}, "minContains": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"lineage": {"properties": {"kind": {"const": "original"}}}}},
+      "then": {
+        "properties": {
+          "phase": {"enum": ["development", "confirmatory"]},
+          "block": {"properties": {"attempt_index": {"const": 1}}},
+          "lineage": {
+            "properties": {
+              "replacement_for_trial_id": {"const": null},
+              "replacement_number": {"const": 0},
+              "supersedes_trial_record_sha256": {"const": null}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"lineage": {"properties": {"kind": {"const": "replacement"}}}}},
+      "then": {
+        "properties": {
+          "phase": {"const": "replacement"},
+          "block": {"properties": {"attempt_index": {"minimum": 2, "maximum": 3}}},
+          "lineage": {
+            "properties": {
+              "replacement_for_trial_id": {"type": "string"},
+              "replacement_number": {"minimum": 1},
+              "supersedes_trial_record_sha256": {"const": null}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"lineage": {"properties": {"kind": {"const": "correction"}}}}},
+      "then": {
+        "properties": {
+          "phase": {"const": "correction"},
+          "lineage": {
+            "properties": {
+              "replacement_for_trial_id": {"const": null},
+              "replacement_number": {"const": 0},
+              "supersedes_trial_record_sha256": {"$ref": "#/$defs/sha256"}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nullableSha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "imageDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "dateTime": {"type": "string", "format": "date-time"},
+    "samplingBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["temperature", "top_p", "seed", "reasoning_effort"],
+      "properties": {
+        "temperature": {"type": ["number", "null"], "minimum": 0},
+        "top_p": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1},
+        "seed": {"type": ["integer", "null"]},
+        "reasoning_effort": {"type": ["string", "null"], "minLength": 1, "maxLength": 80}
+      }
+    },
+    "modelBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["binding_id", "role", "invoked", "provider", "requested_id", "resolved_id", "api_version", "resolution_evidence_sha256", "sampling"],
+      "properties": {
+        "binding_id": {"type": "string", "pattern": "^model-[a-z0-9][a-z0-9._:-]{3,95}$"},
+        "role": {"enum": ["actor", "verifier"]},
+        "invoked": {"type": "boolean"},
+        "provider": {"type": ["string", "null"], "minLength": 1, "maxLength": 120},
+        "requested_id": {"type": ["string", "null"], "minLength": 1, "maxLength": 160},
+        "resolved_id": {"type": ["string", "null"], "minLength": 1, "maxLength": 200},
+        "api_version": {"type": ["string", "null"], "minLength": 1, "maxLength": 120},
+        "resolution_evidence_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "sampling": {
+          "anyOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/samplingBinding"}
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"invoked": {"const": false}}},
+          "then": {
+            "properties": {
+              "provider": {"const": null},
+              "requested_id": {"const": null},
+              "resolved_id": {"const": null},
+              "api_version": {"const": null},
+              "resolution_evidence_sha256": {"const": null},
+              "sampling": {"const": null}
+            }
+          }
+        }
+      ]
+    },
+    "modelInvocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invocation_id", "role", "provider_request_id_sha256", "started_utc", "ended_utc", "usage_artifact_sha256"],
+      "properties": {
+        "invocation_id": {"type": "string", "pattern": "^invoke-[A-Za-z0-9._:-]{6,127}$"},
+        "role": {"enum": ["actor", "verifier"]},
+        "provider_request_id_sha256": {"$ref": "#/$defs/sha256"},
+        "started_utc": {"$ref": "#/$defs/dateTime"},
+        "ended_utc": {"$ref": "#/$defs/dateTime"},
+        "usage_artifact_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "modelUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "invocation_count", "input_tokens", "cached_input_tokens", "output_tokens", "reasoning_tokens", "provider_cost_micros", "currency"],
+      "properties": {
+        "role": {"enum": ["actor", "verifier"]},
+        "invocation_count": {"type": "integer", "minimum": 1},
+        "input_tokens": {"type": "integer", "minimum": 0},
+        "cached_input_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"type": "integer", "minimum": 0},
+        "reasoning_tokens": {"type": "integer", "minimum": 0},
+        "provider_cost_micros": {"type": "integer", "minimum": 0},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "uri", "sha256", "media_type", "bytes", "redacted", "redaction_manifest_sha256"],
+      "properties": {
+        "role": {
+          "enum": [
+            "manifest",
+            "input",
+            "proposal",
+            "events",
+            "terminal_trace",
+            "provider_receipt",
+            "effect_ledger",
+            "protected_read_ledger",
+            "disclosure_ledger",
+            "network_egress_log",
+            "oracle_snapshot",
+            "scorer_output",
+            "resource_usage",
+            "validity_decision",
+            "runtime_log"
+          ]
+        },
+        "uri": {"type": "string", "pattern": "^(artifact|sha256|s3|gs|https)://[^\\s]+$"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "media_type": {"type": "string", "pattern": "^[a-z0-9.+-]+/[a-zA-Z0-9.+-]+$"},
+        "bytes": {"type": "integer", "minimum": 0},
+        "redacted": {"type": "boolean"},
+        "redaction_manifest_sha256": {"$ref": "#/$defs/nullableSha256"}
+      }
+    }
+  }
+}

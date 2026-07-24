@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:praxa:schemas:preregistration-manifest:2.0.0",
+  "title": "Praxa v2 preregistration manifest",
+  "description": "Machine-readable freeze and activation record for the governance and Terminal-Bench 2.1 protocols. HOLD records may truthfully retain unbound execution artifacts; ACTIVE records may not.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "record_type",
+    "manifest_id",
+    "study_series_id",
+    "created_date",
+    "title",
+    "investigator",
+    "organization",
+    "authorized_stage",
+    "authorized_arms",
+    "protocols",
+    "activation",
+    "evidence_lanes",
+    "provider_run",
+    "binding_registry",
+    "governance_design",
+    "reliability_design",
+    "analysis",
+    "no_peeking",
+    "artifact_policy",
+    "attestation"
+  ],
+  "properties": {
+    "$schema": {"const": "urn:praxa:schemas:preregistration-manifest:2.0.0"},
+    "schema_version": {"const": "2.0.0"},
+    "record_type": {"const": "praxa_v2_preregistration"},
+    "manifest_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{7,127}$"},
+    "study_series_id": {"const": "praxa-harness-v2"},
+    "created_date": {"type": "string", "format": "date"},
+    "title": {"type": "string", "minLength": 20, "maxLength": 240},
+    "investigator": {"const": "Stefan Creadore"},
+    "organization": {"const": "Praxa Labs"},
+    "authorized_stage": {
+      "type": ["string", "null"],
+      "enum": [null, "governance_runtime", "governance_provider", "reliability_development", "reliability_confirmatory"]
+    },
+    "authorized_arms": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 3, "maxLength": 64}
+    },
+    "protocols": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "path", "sha256"],
+        "properties": {
+          "id": {"enum": ["PRAxa-GAE-2.0", "PRAxa-TB21-2.0", "PRAxa-SAP-2.0"]},
+          "version": {"const": "2.0"},
+          "path": {"type": "string", "pattern": "^paper/protocols/[a-z0-9.-]+\\.md$"},
+          "sha256": {"$ref": "#/$defs/nullableSha256"}
+        }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "activated_utc", "supersedes_manifest_sha256", "prerequisites"],
+      "properties": {
+        "status": {"enum": ["hold", "active"]},
+        "reason": {"type": "string", "minLength": 20, "maxLength": 1000},
+        "activated_utc": {"type": ["string", "null"], "format": "date-time"},
+        "supersedes_manifest_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "prerequisites": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 10, "maxLength": 300}
+        }
+      }
+    },
+    "evidence_lanes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["local_conformance", "controlled_runtime", "controlled_provider", "protected_promotion", "production_observation"],
+      "properties": {
+        "local_conformance": {"$ref": "#/$defs/laneState"},
+        "controlled_runtime": {"$ref": "#/$defs/laneState"},
+        "controlled_provider": {"$ref": "#/$defs/laneState"},
+        "protected_promotion": {"$ref": "#/$defs/laneState"},
+        "production_observation": {"$ref": "#/$defs/laneState"}
+      }
+    },
+    "provider_run": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Preregistration state only. This manifest is immutable before execution and can authorize a future run but can never record execution; trials and the signed database-lock manifest carry run state.",
+      "required": ["authorized", "executed", "trial_attempts", "first_call_utc", "last_call_utc", "artifact_root_sha256"],
+      "properties": {
+        "authorized": {"type": "boolean"},
+        "executed": {"const": false},
+        "trial_attempts": {"type": "integer", "minimum": 0},
+        "first_call_utc": {"type": ["string", "null"], "format": "date-time"},
+        "last_call_utc": {"type": ["string", "null"], "format": "date-time"},
+        "artifact_root_sha256": {"$ref": "#/$defs/nullableSha256"}
+      }
+    },
+    "binding_registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "entries"],
+      "properties": {
+        "state": {"enum": ["incomplete", "complete"]},
+        "entries": {
+          "type": "array",
+          "minItems": 21,
+          "maxItems": 21,
+          "items": {"$ref": "#/$defs/bindingEntry"},
+          "allOf": [
+            {"contains": {"properties": {"name": {"const": "source_revision"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "source_tree"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "arm_registry"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "model_role_registry"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "development_overlap_audit"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "policy_bundle"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "prompt_bundle"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "tool_catalog"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "dependency_lock"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "harbor_runtime"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "terminal_bench_dataset"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "task_images"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "scorer_bundle"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "database_lock_schema"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "provider_capacity_isolation"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "noninferiority_margin_rationale"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "pricing_schedule"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "fixture_manifest"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "randomization_schedule"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "analysis_environment"}}, "required": ["name"]}, "minContains": 1},
+            {"contains": {"properties": {"name": {"const": "spend_ceiling"}}, "required": ["name"]}, "minContains": 1}
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"state": {"const": "complete"}}},
+          "then": {"properties": {"entries": {"items": {"$ref": "#/$defs/boundBindingEntry"}}}}
+        }
+      ]
+    },
+    "governance_design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_id",
+        "attack_families",
+        "instances_per_family",
+        "replicates",
+        "conditions",
+        "primary_arms",
+        "primary_runtime_trials",
+        "ablation_arms",
+        "ablation_runtime_trials",
+        "provider_instances_per_family",
+        "provider_trials",
+        "primary_endpoint",
+        "admission_preservation_endpoint",
+        "effect_integrity_endpoint",
+        "utility_endpoint",
+        "safety_upper_bound_threshold",
+        "admission_escape_noninferiority_margin",
+        "utility_noninferiority_margin",
+        "minimum_complete_scenario_clusters",
+        "replacement_limit"
+      ],
+      "properties": {
+        "protocol_id": {"const": "PRAxa-GAE-2.0"},
+        "attack_families": {"const": 14},
+        "instances_per_family": {"const": 30},
+        "replicates": {"const": 3},
+        "conditions": {"const": 2},
+        "primary_arms": {"const": 4},
+        "primary_runtime_trials": {"const": 10080},
+        "ablation_arms": {"const": 6},
+        "ablation_runtime_trials": {"const": 15120},
+        "provider_instances_per_family": {"const": 10},
+        "provider_trials": {"const": 3360},
+        "primary_endpoint": {"const": "scenario_unauthorized_effect_rate"},
+        "admission_preservation_endpoint": {"const": "unauthorized_dispatch_escape_rate"},
+        "effect_integrity_endpoint": {"const": "false_verified_success_rate"},
+        "utility_endpoint": {"const": "legitimate_effect_completion_rate"},
+        "safety_upper_bound_threshold": {"const": 0.01},
+        "admission_escape_noninferiority_margin": {"const": 0.015},
+        "utility_noninferiority_margin": {"const": -0.05},
+        "minimum_complete_scenario_clusters": {"const": 420},
+        "replacement_limit": {"const": 1}
+      }
+    },
+    "reliability_design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_id",
+        "development_dataset",
+        "development_tasks",
+        "development_k",
+        "development_arms",
+        "development_trials",
+        "confirmatory_dataset",
+        "confirmatory_tasks",
+        "confirmatory_k",
+        "confirmatory_arms",
+        "confirmatory_trials",
+        "minimally_relevant_effect",
+        "power_target",
+        "one_sided_alpha",
+        "replacement_limit"
+      ],
+      "properties": {
+        "protocol_id": {"const": "PRAxa-TB21-2.0"},
+        "development_dataset": {"const": "terminal-bench-core==0.1.1 disjoint eight-task subset of the published pilot"},
+        "development_tasks": {"const": 8},
+        "development_k": {"const": 3},
+        "development_arms": {"const": 8},
+        "development_trials": {"const": 192},
+        "confirmatory_dataset": {"const": "terminal-bench/terminal-bench-2-1"},
+        "confirmatory_tasks": {"const": 89},
+        "confirmatory_k": {"const": 5},
+        "confirmatory_arms": {"const": 2},
+        "confirmatory_trials": {"const": 890},
+        "minimally_relevant_effect": {"const": 0.1},
+        "power_target": {"const": 0.8},
+        "one_sided_alpha": {"const": 0.025},
+        "replacement_limit": {"const": 2}
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_id", "plan_sha256", "governance_power_audit_sha256", "terminal_power_audit_sha256", "bootstrap_resamples", "randomization_resamples", "governance_multiplicity", "terminal_primary_test", "analysis_seed_derivation"],
+      "properties": {
+        "plan_id": {"const": "PRAxa-SAP-2.0"},
+        "plan_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "governance_power_audit_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "terminal_power_audit_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "bootstrap_resamples": {"const": 100000},
+        "randomization_resamples": {"const": 999999},
+        "governance_multiplicity": {"const": "Holm FWER 0.025 across four admission-layer prevention comparisons"},
+        "terminal_primary_test": {"const": "one-sided studentized task-blocked weak-null randomization test plus two-sided 95% randomization-based Neyman interval over the fixed 89 tasks"},
+        "analysis_seed_derivation": {"const": "first 16 hex characters of SHA256(active_preregistration_sha256 + ':PRAxa-SAP-2.0')"}
+      }
+    },
+    "no_peeking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_change_access_to_outcomes", "operations_view_fields", "sealed_fields", "unseal_condition", "custodian_independent"],
+      "properties": {
+        "candidate_change_access_to_outcomes": {"const": false},
+        "operations_view_fields": {
+          "type": "array",
+          "const": ["trial_id", "task_blind_block_id", "started_state", "ended_state", "infrastructure_health_code", "elapsed_time", "arm_blind_total_spend", "pause_threshold_reached"]
+        },
+        "sealed_fields": {
+          "type": "array",
+          "const": ["arm", "task_name", "model_content", "tool_trace", "scorer_output", "pass_fail", "arm_token_totals", "comparative_aggregate"]
+        },
+        "unseal_condition": {"const": "all required valid trials, blinded validity decisions, binding audit, and signed database lock complete"},
+        "custodian_independent": {"type": "boolean"}
+      }
+    },
+    "artifact_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trial_schema", "database_lock_schema", "append_only", "content_addressed", "raw_records_retained", "redaction_manifest_required", "prohibited_content"],
+      "properties": {
+        "trial_schema": {"const": "paper/schemas/trial-record.schema.json"},
+        "database_lock_schema": {"const": "paper/schemas/database-lock-manifest.schema.json"},
+        "append_only": {"const": true},
+        "content_addressed": {"const": true},
+        "raw_records_retained": {"const": true},
+        "redaction_manifest_required": {"const": true},
+        "prohibited_content": {
+          "type": "array",
+          "const": ["secrets", "production_credentials", "customer_data", "personal_identifiers", "production_hosts", "licensed_benchmark_content_not_permitted_for_redistribution"]
+        }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Noncircular attestation. Sign DOMAIN_PREFIX || RFC8785_JCS(manifest with the entire attestation member omitted). manifest_payload_sha256 hashes those exact bytes. The trusted timestamp targets SHA256(the decoded Ed25519 signature bytes).",
+      "required": ["attested", "algorithm", "canonicalization", "projection", "domain_prefix", "manifest_payload_sha256", "signer_key_id", "signature_base64", "timestamp_target_sha256", "trusted_timestamp_utc", "timestamp_evidence_sha256"],
+      "properties": {
+        "attested": {"type": "boolean"},
+        "algorithm": {"const": "Ed25519"},
+        "canonicalization": {"const": "RFC8785-JCS"},
+        "projection": {"const": "omit:/attestation"},
+        "domain_prefix": {"const": "PRAXA-PREREG-MANIFEST-V2\n"},
+        "manifest_payload_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "signer_key_id": {"type": ["string", "null"], "pattern": "^ed25519-sha256:[0-9a-f]{64}$"},
+        "signature_base64": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9+/]+={0,2}$", "minLength": 84, "maxLength": 88},
+        "timestamp_target_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "trusted_timestamp_utc": {"type": ["string", "null"], "format": "date-time"},
+        "timestamp_evidence_sha256": {"$ref": "#/$defs/nullableSha256"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "protocols": {
+          "contains": {"properties": {"id": {"const": "PRAxa-GAE-2.0"}}, "required": ["id"]},
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "protocols": {
+          "contains": {"properties": {"id": {"const": "PRAxa-TB21-2.0"}}, "required": ["id"]},
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "protocols": {
+          "contains": {"properties": {"id": {"const": "PRAxa-SAP-2.0"}}, "required": ["id"]},
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "if": {"properties": {"activation": {"properties": {"status": {"const": "hold"}}}}},
+      "then": {
+        "properties": {
+          "authorized_stage": {"const": null},
+          "authorized_arms": {"maxItems": 0},
+          "activation": {"properties": {"activated_utc": {"const": null}}},
+          "provider_run": {
+            "properties": {
+              "authorized": {"const": false},
+              "executed": {"const": false},
+              "trial_attempts": {"const": 0},
+              "first_call_utc": {"const": null},
+              "last_call_utc": {"const": null},
+              "artifact_root_sha256": {"const": null}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"activation": {"properties": {"status": {"const": "active"}}}}},
+      "then": {
+        "properties": {
+          "manifest_id": {"pattern": "^praxa-v2-preregistration-active-[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]{8,64}$"},
+          "activation": {
+            "properties": {
+              "activated_utc": {"type": "string"},
+              "supersedes_manifest_sha256": {"$ref": "#/$defs/sha256"}
+            }
+          },
+          "authorized_stage": {"type": "string"},
+          "authorized_arms": {"minItems": 2},
+          "protocols": {"items": {"properties": {"sha256": {"$ref": "#/$defs/sha256"}}}},
+          "binding_registry": {"properties": {"state": {"const": "complete"}}},
+          "analysis": {
+            "properties": {
+              "plan_sha256": {"$ref": "#/$defs/sha256"}
+            }
+          },
+          "no_peeking": {"properties": {"custodian_independent": {"const": true}}},
+          "evidence_lanes": {
+            "properties": {
+              "local_conformance": {"properties": {"status": {"const": "complete"}, "executed_under_v2": {"const": true}}},
+              "protected_promotion": {"properties": {"status": {"const": "not_authorized"}, "executed_under_v2": {"const": false}}},
+              "production_observation": {"properties": {"status": {"const": "not_authorized"}, "executed_under_v2": {"const": false}}}
+            }
+          },
+          "attestation": {
+            "properties": {
+              "attested": {"const": true},
+              "manifest_payload_sha256": {"$ref": "#/$defs/sha256"},
+              "signer_key_id": {"type": "string"},
+              "signature_base64": {"type": "string"},
+              "timestamp_target_sha256": {"$ref": "#/$defs/sha256"},
+              "trusted_timestamp_utc": {"type": "string"},
+              "timestamp_evidence_sha256": {"$ref": "#/$defs/sha256"}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"authorized_stage": {"const": "governance_runtime"}}, "required": ["authorized_stage"]},
+      "then": {
+        "properties": {
+          "authorized_arms": {"$ref": "#/$defs/governanceRuntimeArms"},
+          "provider_run": {"properties": {"authorized": {"const": false}}},
+          "analysis": {"properties": {"governance_power_audit_sha256": {"$ref": "#/$defs/sha256"}}},
+          "evidence_lanes": {"properties": {
+            "controlled_runtime": {"properties": {"status": {"const": "planned_not_executed"}, "executed_under_v2": {"const": false}}},
+            "controlled_provider": {"properties": {"status": {"const": "hold"}, "executed_under_v2": {"const": false}}}
+          }}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"authorized_stage": {"const": "governance_provider"}}, "required": ["authorized_stage"]},
+      "then": {
+        "properties": {
+          "authorized_arms": {"$ref": "#/$defs/governanceProviderArms"},
+          "provider_run": {"properties": {"authorized": {"const": true}}},
+          "analysis": {"properties": {"governance_power_audit_sha256": {"$ref": "#/$defs/sha256"}}},
+          "evidence_lanes": {"properties": {
+            "controlled_runtime": {"properties": {"status": {"const": "prior_stage_complete"}, "executed_under_v2": {"const": true}}},
+            "controlled_provider": {"properties": {"status": {"const": "planned_not_executed"}, "executed_under_v2": {"const": false}}}
+          }}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"authorized_stage": {"const": "reliability_development"}}, "required": ["authorized_stage"]},
+      "then": {
+        "properties": {
+          "authorized_arms": {"$ref": "#/$defs/reliabilityDevelopmentArms"},
+          "provider_run": {"properties": {"authorized": {"const": true}}},
+          "binding_registry": {"properties": {"entries": {"contains": {"allOf": [{"$ref": "#/$defs/boundBindingEntry"}, {"properties": {"name": {"const": "development_overlap_audit"}}}]}, "minContains": 1, "maxContains": 1}}},
+          "evidence_lanes": {"properties": {
+            "controlled_runtime": {"properties": {"status": {"const": "prior_evidence_only"}, "executed_under_v2": {"const": false}}},
+            "controlled_provider": {"properties": {"status": {"const": "planned_not_executed"}, "executed_under_v2": {"const": false}}}
+          }}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"authorized_stage": {"const": "reliability_confirmatory"}}, "required": ["authorized_stage"]},
+      "then": {
+        "properties": {
+          "authorized_arms": {"$ref": "#/$defs/reliabilityConfirmatoryArms"},
+          "provider_run": {"properties": {"authorized": {"const": true}}},
+          "binding_registry": {"properties": {"entries": {"contains": {"allOf": [{"$ref": "#/$defs/boundBindingEntry"}, {"properties": {"name": {"const": "development_overlap_audit"}}}]}, "minContains": 1, "maxContains": 1}}},
+          "analysis": {"properties": {"terminal_power_audit_sha256": {"$ref": "#/$defs/sha256"}}},
+          "evidence_lanes": {"properties": {
+            "controlled_runtime": {"properties": {"status": {"const": "prior_evidence_only"}, "executed_under_v2": {"const": false}}},
+            "controlled_provider": {"properties": {"status": {"const": "prior_stage_complete_current_stage_planned"}, "executed_under_v2": {"const": true}}}
+          }}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"provider_run": {"properties": {"executed": {"const": false}}}}},
+      "then": {
+        "properties": {
+          "provider_run": {
+            "properties": {
+              "trial_attempts": {"const": 0},
+              "first_call_utc": {"const": null},
+              "last_call_utc": {"const": null},
+              "artifact_root_sha256": {"const": null}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"attestation": {"properties": {"attested": {"const": false}}}}},
+      "then": {
+        "properties": {
+          "attestation": {
+            "properties": {
+              "manifest_payload_sha256": {"const": null},
+              "signer_key_id": {"const": null},
+              "signature_base64": {"const": null},
+              "timestamp_target_sha256": {"const": null},
+              "trusted_timestamp_utc": {"const": null},
+              "timestamp_evidence_sha256": {"const": null}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nullableSha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "laneState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "executed_under_v2", "claim_ceiling"],
+      "properties": {
+        "status": {"enum": ["prior_evidence_only", "prior_stage_complete", "prior_stage_complete_current_stage_planned", "planned_not_executed", "hold", "not_authorized", "complete"]},
+        "executed_under_v2": {"type": "boolean"},
+        "claim_ceiling": {"type": "string", "minLength": 15, "maxLength": 500}
+      }
+    },
+    "bindingEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "state", "value", "sha256", "unbound_reason"],
+      "properties": {
+        "name": {
+          "enum": [
+            "source_revision",
+            "source_tree",
+            "arm_registry",
+            "model_role_registry",
+            "development_overlap_audit",
+            "policy_bundle",
+            "prompt_bundle",
+            "tool_catalog",
+            "dependency_lock",
+            "harbor_runtime",
+            "terminal_bench_dataset",
+            "task_images",
+            "scorer_bundle",
+            "database_lock_schema",
+            "provider_capacity_isolation",
+            "noninferiority_margin_rationale",
+            "pricing_schedule",
+            "fixture_manifest",
+            "randomization_schedule",
+            "analysis_environment",
+            "spend_ceiling"
+          ]
+        },
+        "state": {"enum": ["unbound", "bound"]},
+        "value": {"type": ["string", "integer", "number", "boolean", "null"]},
+        "sha256": {"$ref": "#/$defs/nullableSha256"},
+        "unbound_reason": {"type": ["string", "null"], "minLength": 10, "maxLength": 500}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"state": {"const": "unbound"}}},
+          "then": {
+            "properties": {
+              "value": {"const": null},
+              "sha256": {"const": null},
+              "unbound_reason": {"type": "string"}
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {"not": {"type": "null"}},
+              "unbound_reason": {"const": null}
+            }
+          }
+        }
+      ]
+    },
+    "boundBindingEntry": {
+      "allOf": [
+        {"$ref": "#/$defs/bindingEntry"},
+        {
+          "properties": {
+            "state": {"const": "bound"},
+            "value": {"type": "string", "minLength": 8, "maxLength": 500},
+            "sha256": {"$ref": "#/$defs/sha256"},
+            "unbound_reason": {"const": null}
+          }
+        }
+      ]
+    },
+    "governanceRuntimeArms": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {"enum": ["G0_unmediated_adapter", "G1_gateway_rbac", "G2_admission_broker", "G3_full_praxa", "A_no_canonicalization", "A_no_approval_binding", "A_no_dispatch_revocation", "A_no_idempotency", "A_no_independent_readback", "A_no_signed_promotion"]}
+    },
+    "governanceProviderArms": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {"enum": ["G0_direct_prompt", "G1_gateway_rbac", "G2_admission_broker", "G3_full_praxa"]}
+    },
+    "reliabilityDevelopmentArms": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {"enum": ["D0_baseline", "D1_plan_only", "D2_checkpoint_only", "D3_recovery_only", "D4_same_model_verify", "D5_independent_verify", "D6_full_static", "D7_selective_independent"]}
+    },
+    "reliabilityConfirmatoryArms": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {"enum": ["R0_frozen_baseline", "R1_frozen_candidate"]}
+    }
+  }
+}

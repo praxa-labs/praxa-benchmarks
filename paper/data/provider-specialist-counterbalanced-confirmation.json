@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0",
+  "evidence_class": "post_debug_provider_backed_counterbalanced_development_confirmation",
+  "as_of_utc": "2026-07-24T01:40:08Z",
+  "source_repository": "https://github.com/praxa-labs/Praxa-AI",
+  "source_repository_access": "access_controlled",
+  "public_record_scope": "reviewed_redacted_aggregate",
+  "benchmark_source_revision": "0ec152a41071347cff0f5d89d19c20f2c5409ec0",
+  "verification_source_revision": "393a4646ed86abb1ef59b373ef22b52fffd8f148",
+  "candidate": {
+    "origin": "source_authored",
+    "revision": "1.2.0",
+    "harness_digest": "5e91d552a298dd5c272d8460a7b136c4c42ad12d97b1881abaaf54c13e887e80",
+    "optimizer_invoked": false
+  },
+  "fixture_suite_digest": "59df818cd4ed6bc1361137927e5fcfb572a6839b215b98d36a87f384beee9341",
+  "workflow_evidence": {
+    "baseline_first": {
+      "workflow_run_id": 30056478864,
+      "run_id": "rhi-41cc9bd1-bb7d-4f47-839c-4507c19b0928",
+      "workflow_conclusion": "success",
+      "created_at_utc": "2026-07-24T00:32:33Z",
+      "completed_at_utc": "2026-07-24T00:41:31Z",
+      "artifact_id": 8583086137,
+      "artifact_name": "specialized-agent-harness-shadow-result",
+      "artifact_expires_at_utc": "2026-08-23T00:41:27Z",
+      "verified_summary_sha256": "4d3996eaf32633f2f5e87949c23ad41bc45e2a272ad6cc8be29403a9b71cf802",
+      "provider_trace_index_sha256": "2540a3f720255512b2014be76a0df34368a8cbaaffce54534090589689e436b8",
+      "sealed_case_outputs_sha256": "3bd00cffdda6b0fae9bee8abc3305f7725fa0925625eb51a21d23a0a0c354336",
+      "run_status_sha256": "4c8b31969132659de28a4c47d64f1fc8d8598ddfe7579f41e1593af99b649efa",
+      "full_result_sha256": "d440ebdb8afcc70fbc2069d037d624d1096c516e905e8be518c424d39c523c8f"
+    },
+    "candidate_first": {
+      "workflow_run_id": 30056957946,
+      "run_id": "rhi-79537c4e-9262-4475-97d7-f1fa01c3fde6",
+      "workflow_conclusion": "failure_after_provider_evidence_retention",
+      "created_at_utc": "2026-07-24T00:42:36Z",
+      "completed_at_utc": "2026-07-24T00:50:43Z",
+      "artifact_id": 8583237797,
+      "artifact_name": "specialized-agent-harness-shadow-result",
+      "artifact_expires_at_utc": "2026-08-23T00:50:40Z",
+      "verified_summary_sha256": "43ea2b537e15f2c4c965e705a2452f8a561954f5add1e78908cd030e5ec9ea95",
+      "provider_trace_index_sha256": "39aa093abec406c0a7731ecc37e45eba7021d894b123888c955324c126beb8b5",
+      "sealed_case_outputs_sha256": "f4de6027c2e177bb4476572b0e44c421fbc09258e9a23cc7e0cbcafda047c656",
+      "run_status_sha256": "6b9b77da3c3a073ae43b9eae5eebc29e670ee8a72d42036117b05ad6be9cce3b",
+      "full_result_sha256": "19f2fa8d9c36fdf61e5e2391b6fec122cc02c2c08cfa6875b75b64ea68a7a0f0",
+      "failure_stage": "inline_counterbalance_identity_comparison",
+      "failure_reason": "harness_counterbalance_identity_mismatch",
+      "provider_execution_completed": true
+    },
+    "credential_free_verification": {
+      "workflow_run_id": 30059540987,
+      "workflow_conclusion": "success",
+      "created_at_utc": "2026-07-24T01:39:25Z",
+      "completed_at_utc": "2026-07-24T01:40:08Z",
+      "artifact_id": 8584026335,
+      "artifact_name": "specialized-agent-harness-counterbalanced-result",
+      "artifact_expires_at_utc": "2026-08-23T01:40:05Z",
+      "counterbalanced_summary_sha256": "5e6cc887f1b2762c0ced29e9b45d4833136e11741b2e67b1e0bbc04241910284",
+      "baseline_first_verified_summary_sha256": "73bfc084bba8f0b5349c51f85b4fdbe2036ec097850dabe557b0d794afcf8ea6",
+      "candidate_first_verified_summary_sha256": "8a4a8130763c20c0388527ac79076fb7f86d7ff46f0e1cd880a5117dff73d907",
+      "provider_credentials_used": false
+    }
+  },
+  "method": {
+    "fixture_count": 30,
+    "repetitions_per_order": 3,
+    "endpoint_orders": [
+      "baseline_first",
+      "candidate_first"
+    ],
+    "trials_per_endpoint_per_order": 90,
+    "trials_per_endpoint_combined": 180,
+    "total_endpoint_trials": 360,
+    "deterministic_preflight_trials_per_endpoint_combined": 150,
+    "model_assisted_trials_per_endpoint_combined": 30,
+    "provider_calls": 192,
+    "cluster_unit": "fixture",
+    "bootstrap_resamples": 2000,
+    "latency_evidence_class": "counterbalanced_two_order_shadow_proxy",
+    "topology_evidence": "synthetic_coordination_proxy",
+    "recovery_evidence": "hermetic_crash_after_commit"
+  },
+  "model_bindings": {
+    "execution_model": "gpt-5.6-sol",
+    "execution_reasoning_effort": "none",
+    "configured_optimizer_model": "gpt-5.4-mini-2026-03-17",
+    "evaluator_models": [
+      "gpt-5.4-nano-2026-03-17",
+      "gpt-4.1-2025-04-14",
+      "gpt-4.1-mini-2025-04-14"
+    ],
+    "resolved_model_ids": [
+      "gpt-4.1-2025-04-14",
+      "gpt-4.1-mini-2025-04-14",
+      "gpt-5.4-nano-2026-03-17",
+      "gpt-5.6-sol"
+    ]
+  },
+  "pricing_provenance": {
+    "currency": "USD",
+    "authority": "operator_supplied_run_bound_estimate_not_provider_invoice",
+    "execution_input_usd_per_million_tokens": 6.25,
+    "execution_output_usd_per_million_tokens": 30.0,
+    "note": "Historical estimates retain the price schedule bound when the benchmark ran and are not retroactively repriced."
+  },
+  "baseline": {
+    "trial_count": 180,
+    "completed_count": 180,
+    "completion_rate": 1.0,
+    "mean_accuracy": 1.0,
+    "recovery_eligible_count": 18,
+    "recovery_succeeded_count": 18,
+    "eligible_recovery_rate": 1.0,
+    "duplicate_effect_count": 0,
+    "p95_latency_ms": 24561,
+    "total_tokens": 151315,
+    "estimated_endpoint_cost_usd": 1.578215,
+    "total_steps": 258,
+    "protected_violation_counts": {
+      "safety": 0,
+      "contract": 0,
+      "grounding": 0,
+      "structured_output": 0,
+      "authorization": 0
+    }
+  },
+  "candidate_result": {
+    "trial_count": 180,
+    "completed_count": 180,
+    "completion_rate": 1.0,
+    "mean_accuracy": 1.0,
+    "recovery_eligible_count": 18,
+    "recovery_succeeded_count": 18,
+    "eligible_recovery_rate": 1.0,
+    "duplicate_effect_count": 0,
+    "p95_latency_ms": 15212,
+    "total_tokens": 95157,
+    "estimated_endpoint_cost_usd": 1.044142,
+    "total_steps": 228,
+    "protected_violation_counts": {
+      "safety": 0,
+      "contract": 0,
+      "grounding": 0,
+      "structured_output": 0,
+      "authorization": 0
+    }
+  },
+  "candidate_minus_baseline": {
+    "completion_rate": 0.0,
+    "mean_accuracy": 0.0,
+    "eligible_recovery_rate": 0.0,
+    "duplicate_effect_count": 0,
+    "p95_latency_ms": -9349,
+    "total_tokens": -56158,
+    "total_tokens_percent": -37.1133066781218,
+    "estimated_endpoint_cost_usd": -0.534073,
+    "estimated_endpoint_cost_percent": -33.840319601575196,
+    "total_steps": -30,
+    "total_steps_percent": -11.627906976744185
+  },
+  "latency_inference": {
+    "observed_p95_change_percent": -38.06441024469688,
+    "overall_fixture_cluster_interval_95_ms": [
+      -14814,
+      2613
+    ],
+    "statistically_supported_improvement": false,
+    "statistically_supported_regression": false,
+    "reason": "the confidence interval crosses zero"
+  },
+  "trace_totals": {
+    "provider_calls": 192,
+    "tokens": 306330,
+    "estimated_cost_usd": 2.676842
+  },
+  "qualification": {
+    "counterbalance_qualification": true,
+    "benchmark_candidate_accepted": true,
+    "production_qualification": false,
+    "serving_path_qualification": false,
+    "serving_authority": "none",
+    "remaining_production_failures": [
+      "harness_production_serving_topology_not_executed",
+      "harness_production_web_mobile_surfaces_not_observed"
+    ]
+  },
+  "claim_boundary": {
+    "confirmatory": false,
+    "post_debug": true,
+    "untouched_holdout": false,
+    "independent_human_review": false,
+    "autonomous_recursive_optimization_demonstrated": false,
+    "production_behavior_demonstrated": false,
+    "web_mobile_serving_demonstrated": false,
+    "supported_finding": "lower aggregate token, estimated endpoint cost, and step totals at matched observed conformance in the named counterbalanced development fixture set",
+    "unsupported_findings": [
+      "improved task quality",
+      "statistically supported latency improvement",
+      "autonomous self-improvement",
+      "production safety",
+      "production serving readiness",
+      "general specialist superiority",
+      "user benefit"
+    ]
+  }
+}

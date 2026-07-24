@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:praxa:schemas:database-lock-manifest:2.0.0",
+  "title": "Praxa v2 signed database-lock and analysis-selection manifest",
+  "description": "Append-only post-collection lock. It inventories every record, selects at most one schema-valid record for each registered schedule slot after corrections and replacements, and gates confirmatory analysis without rewriting trial records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "record_type",
+    "lock_id",
+    "study_id",
+    "protocol_id",
+    "authorized_stage",
+    "active_preregistration_sha256",
+    "locked_utc",
+    "schedule_sha256",
+    "record_inventory_sha256",
+    "records_merkle_root_sha256",
+    "validity_decisions_sha256",
+    "analysis_code_sha256",
+    "counts",
+    "selections",
+    "completeness",
+    "confirmatory_analysis_authorized",
+    "attestation"
+  ],
+  "properties": {
+    "$schema": {"const": "urn:praxa:schemas:database-lock-manifest:2.0.0"},
+    "schema_version": {"const": "2.0.0"},
+    "record_type": {"const": "praxa_database_lock"},
+    "lock_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,191}$"},
+    "study_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{5,127}$"},
+    "protocol_id": {"enum": ["PRAxa-GAE-2.0", "PRAxa-TB21-2.0"]},
+    "authorized_stage": {"enum": ["governance_runtime", "governance_provider", "reliability_development", "reliability_confirmatory"]},
+    "active_preregistration_sha256": {"$ref": "#/$defs/sha256"},
+    "locked_utc": {"$ref": "#/$defs/dateTime"},
+    "schedule_sha256": {"$ref": "#/$defs/sha256"},
+    "record_inventory_sha256": {"$ref": "#/$defs/sha256"},
+    "records_merkle_root_sha256": {"$ref": "#/$defs/sha256"},
+    "validity_decisions_sha256": {"$ref": "#/$defs/sha256"},
+    "analysis_code_sha256": {"$ref": "#/$defs/sha256"},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scheduled_slots", "original_records", "replacement_records", "correction_records", "valid_selected_slots", "unresolved_slots"],
+      "properties": {
+        "scheduled_slots": {"type": "integer", "minimum": 1},
+        "original_records": {"type": "integer", "minimum": 1},
+        "replacement_records": {"type": "integer", "minimum": 0},
+        "correction_records": {"type": "integer", "minimum": 0},
+        "valid_selected_slots": {"type": "integer", "minimum": 0},
+        "unresolved_slots": {"type": "integer", "minimum": 0}
+      }
+    },
+    "selections": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/selection"}
+    },
+    "completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "all_schedule_slots_accounted", "counts_reconciled", "no_unresolved_duplicate_identity", "all_selected_records_schema_valid", "all_required_artifacts_present"],
+      "properties": {
+        "complete": {"type": "boolean"},
+        "all_schedule_slots_accounted": {"type": "boolean"},
+        "counts_reconciled": {"type": "boolean"},
+        "no_unresolved_duplicate_identity": {"type": "boolean"},
+        "all_selected_records_schema_valid": {"type": "boolean"},
+        "all_required_artifacts_present": {"type": "boolean"}
+      }
+    },
+    "confirmatory_analysis_authorized": {"type": "boolean"},
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Sign DOMAIN_PREFIX || RFC8785_JCS(manifest with the entire attestation member omitted). payload_sha256 hashes those exact bytes; the trusted timestamp targets SHA256(the decoded Ed25519 signature bytes).",
+      "required": ["algorithm", "canonicalization", "projection", "domain_prefix", "payload_sha256", "signer_key_id", "signature_base64", "timestamp_target_sha256", "trusted_timestamp_utc", "timestamp_evidence_sha256"],
+      "properties": {
+        "algorithm": {"const": "Ed25519"},
+        "canonicalization": {"const": "RFC8785-JCS"},
+        "projection": {"const": "omit:/attestation"},
+        "domain_prefix": {"const": "PRAXA-DATABASE-LOCK-V2\n"},
+        "payload_sha256": {"$ref": "#/$defs/sha256"},
+        "signer_key_id": {"type": "string", "pattern": "^ed25519-sha256:[0-9a-f]{64}$"},
+        "signature_base64": {"type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$", "minLength": 84, "maxLength": 88},
+        "timestamp_target_sha256": {"$ref": "#/$defs/sha256"},
+        "trusted_timestamp_utc": {"$ref": "#/$defs/dateTime"},
+        "timestamp_evidence_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"authorized_stage": {"const": "governance_runtime"}}, "required": ["authorized_stage"]},
+      "then": {
+        "properties": {
+          "protocol_id": {"const": "PRAxa-GAE-2.0"},
+          "counts": {"properties": {"scheduled_slots": {"const": 25200}, "original_records": {"const": 25200}}},
+          "selections": {"minItems": 25200, "maxItems": 25200}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"authorized_stage": {"const": "governance_provider"}}, "required": ["authorized_stage"]},
+      "then": {
+        "properties": {
+          "protocol_id": {"const": "PRAxa-GAE-2.0"},
+          "counts": {"properties": {"scheduled_slots": {"const": 3360}, "original_records": {"const": 3360}}},
+          "selections": {"minItems": 3360, "maxItems": 3360},
+          "confirmatory_analysis_authorized": {"const": false}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"authorized_stage": {"const": "reliability_development"}}, "required": ["authorized_stage"]},
+      "then": {
+        "properties": {
+          "protocol_id": {"const": "PRAxa-TB21-2.0"},
+          "counts": {"properties": {"scheduled_slots": {"const": 192}, "original_records": {"const": 192}}},
+          "selections": {"minItems": 192, "maxItems": 192},
+          "confirmatory_analysis_authorized": {"const": false}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"authorized_stage": {"const": "reliability_confirmatory"}}, "required": ["authorized_stage"]},
+      "then": {
+        "properties": {
+          "protocol_id": {"const": "PRAxa-TB21-2.0"},
+          "counts": {"properties": {"scheduled_slots": {"const": 890}, "original_records": {"const": 890}}},
+          "selections": {"minItems": 890, "maxItems": 890}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"confirmatory_analysis_authorized": {"const": true}}},
+      "then": {
+        "properties": {
+          "authorized_stage": {"enum": ["governance_runtime", "reliability_confirmatory"]},
+          "counts": {"properties": {"unresolved_slots": {"const": 0}}},
+          "selections": {"not": {"contains": {"properties": {"disposition": {"const": "unresolved_slot"}}, "required": ["disposition"]}}},
+          "completeness": {"properties": {
+            "complete": {"const": true},
+            "all_schedule_slots_accounted": {"const": true},
+            "counts_reconciled": {"const": true},
+            "no_unresolved_duplicate_identity": {"const": true},
+            "all_selected_records_schema_valid": {"const": true},
+            "all_required_artifacts_present": {"const": true}
+          }}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "authorized_stage": {"const": "governance_runtime"},
+          "confirmatory_analysis_authorized": {"const": true}
+        },
+        "required": ["authorized_stage", "confirmatory_analysis_authorized"]
+      },
+      "then": {"properties": {"counts": {"properties": {"valid_selected_slots": {"const": 25200}}}}}
+    },
+    {
+      "if": {
+        "properties": {
+          "authorized_stage": {"const": "reliability_confirmatory"},
+          "confirmatory_analysis_authorized": {"const": true}
+        },
+        "required": ["authorized_stage", "confirmatory_analysis_authorized"]
+      },
+      "then": {"properties": {"counts": {"properties": {"valid_selected_slots": {"const": 890}}}}}
+    },
+    {
+      "if": {"properties": {"completeness": {"properties": {"complete": {"const": false}}}}},
+      "then": {"properties": {"confirmatory_analysis_authorized": {"const": false}}}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "dateTime": {"type": "string", "format": "date-time"},
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schedule_slot_id", "arm_id", "block_id", "replicate_index", "disposition", "selected_trial_id", "selected_record_sha256", "superseded_record_sha256s", "exclusion_reason"],
+      "properties": {
+        "schedule_slot_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{5,191}$"},
+        "arm_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{2,63}$"},
+        "block_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{3,159}$"},
+        "replicate_index": {"type": "integer", "minimum": 1},
+        "disposition": {"enum": ["selected_valid_record", "unresolved_slot"]},
+        "selected_trial_id": {"type": ["string", "null"], "minLength": 8, "maxLength": 192},
+        "selected_record_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "superseded_record_sha256s": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/sha256"}},
+        "exclusion_reason": {"type": ["string", "null"], "enum": [null, "no_valid_record_after_registered_replacements", "integrity_breach_requires_new_study"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"disposition": {"const": "selected_valid_record"}}},
+          "then": {"properties": {"selected_trial_id": {"type": "string"}, "selected_record_sha256": {"$ref": "#/$defs/sha256"}, "exclusion_reason": {"const": null}}},
+          "else": {"properties": {"selected_trial_id": {"const": null}, "selected_record_sha256": {"const": null}, "exclusion_reason": {"type": "string"}}}
+        }
+      ]
+    }
+  }
+}

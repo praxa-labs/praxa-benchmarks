@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "audit_name": "Terminal-Bench pilot integrity reconciliation",
+  "audit_date": "2026-07-22",
+  "audit_scope": "Recompute outcomes and metrics from the archived study-final result, run-metadata, run-log, test-log, and per-trial reliability-trace artifacts without rerunning the provider experiment.",
+  "primary_data_file": "terminal-bench-pilot.json",
+  "study_code_revision": "e801af0b44b441ac6c76a752bccf5f03268bfe7e",
+  "artifact_repository_revision": "db6fdce8522d94f0def2e51dc2be1ec7cfa82713",
+  "source_artifacts": [
+    {
+      "role": "baseline results",
+      "path_at_artifact_revision": "reliability-harness/runs/study-final-baseline/results.json",
+      "sha256": "b937e91b489b7359aeda1c6b2d694320a256077156a50e6911877148beb3ed3f"
+    },
+    {
+      "role": "reliability-layer results",
+      "path_at_artifact_revision": "reliability-harness/runs/study-final-reliable/results.json",
+      "sha256": "c4595d98fcd9e9485467c8b2278e4abc7f4d05c42498983714570819d1c78ddf"
+    },
+    {
+      "role": "baseline run metadata",
+      "path_at_artifact_revision": "reliability-harness/runs/study-final-baseline/run_metadata.json",
+      "sha256": "ddfe4cc74b1347d87e42e3954ef580445f1458f37bb10bf7b95e2a623fcd2240"
+    },
+    {
+      "role": "reliability-layer run metadata",
+      "path_at_artifact_revision": "reliability-harness/runs/study-final-reliable/run_metadata.json",
+      "sha256": "6fe0a845004c9bd701eeb720a12cad6bc7523f2ecb858d13b898292865382811"
+    },
+    {
+      "role": "rendered study aggregate",
+      "path_at_artifact_revision": "reliability-harness/runs/study-final/summary.json",
+      "sha256": "1566394892b20911a11236577457892152e554f92f1e021d6e1f0d69d4e04926"
+    },
+    {
+      "role": "study configuration",
+      "path_at_artifact_revision": "reliability-harness/configs/subset-v2.yaml",
+      "sha256": "2c678d9f6dd745f0f70a693ff2201fb9c80a1779b7dfb4ddbb447b08ed3c77d1"
+    },
+    {
+      "role": "baseline run log",
+      "path_at_artifact_revision": "reliability-harness/runs/study-final-baseline/run.log",
+      "sha256": "1afccd18e572985ef13877f55287d12142dd4fa866158e6292aef1cfdc95336c"
+    },
+    {
+      "role": "reliability-layer run log",
+      "path_at_artifact_revision": "reliability-harness/runs/study-final-reliable/run.log",
+      "sha256": "9c67dac27170ee5a17b9604efa32166b4138b87b7121bc16d3f342acfb324929"
+    }
+  ],
+  "artifact_collections": {
+    "digest_method": "SHA-256 of sorted newline-delimited '<file_sha256><two spaces><run-relative-path>' entries.",
+    "baseline_reliability_traces": {
+      "files": 36,
+      "manifest_sha256": "96b40d80bb5a7bcc62f53ff0f6907c76d2632c84431ebc583f35ee2e650d8b9e"
+    },
+    "reliability_layer_reliability_traces": {
+      "files": 36,
+      "manifest_sha256": "23a5fef1976dacfe7202f458c787b04c5cdcc4f666c603b51ecc41ea143c9a39"
+    },
+    "baseline_test_logs": {
+      "files": 36,
+      "manifest_sha256": "07f67269e7d23ad1d2eb1556abb22914ff7cd27c25a821b5fb4669305f773613"
+    },
+    "reliability_layer_test_logs": {
+      "files": 36,
+      "manifest_sha256": "2de98ceeada3ef8991e45fa8d951c65aa751a04afa9c92d8c44d2f403a6da66b"
+    }
+  },
+  "classification_predicates": {
+    "resolved": "is_resolved === true AND parser_results is an object",
+    "scored_unresolved": "is_resolved === false AND parser_results is an object",
+    "scorer_null_parse_error": "is_resolved === null AND parser_results === null AND failure_mode === 'parse_error'",
+    "unexpected_state": "any result not matching the three predicates above"
+  },
+  "classification_counts": {
+    "baseline": {
+      "resolved": 17,
+      "scored_unresolved": 16,
+      "scorer_null_parse_error": 3,
+      "unexpected_state": 0
+    },
+    "reliability_layer": {
+      "resolved": 17,
+      "scored_unresolved": 16,
+      "scorer_null_parse_error": 3,
+      "unexpected_state": 0
+    }
+  },
+  "attempt_outcome_legend": {
+    "R": "resolved",
+    "U": "scored_unresolved",
+    "N": "scorer_null_parse_error"
+  },
+  "per_task_attempt_outcomes": [
+    {"task": "fix-permissions", "baseline": ["R", "R", "R"], "reliability_layer": ["R", "R", "R"]},
+    {"task": "csv-to-parquet", "baseline": ["R", "R", "R"], "reliability_layer": ["R", "R", "R"]},
+    {"task": "heterogeneous-dates", "baseline": ["U", "U", "U"], "reliability_layer": ["R", "R", "U"]},
+    {"task": "openssl-selfsigned-cert", "baseline": ["R", "R", "R"], "reliability_layer": ["R", "R", "U"]},
+    {"task": "sqlite-db-truncate", "baseline": ["U", "U", "U"], "reliability_layer": ["U", "U", "U"]},
+    {"task": "decommissioning-service-with-sensitive-data", "baseline": ["U", "U", "U"], "reliability_layer": ["U", "U", "U"]},
+    {"task": "new-encrypt-command", "baseline": ["U", "R", "R"], "reliability_layer": ["R", "R", "U"]},
+    {"task": "nginx-request-logging", "baseline": ["U", "U", "U"], "reliability_layer": ["U", "U", "U"]},
+    {"task": "processing-pipeline", "baseline": ["R", "U", "R"], "reliability_layer": ["U", "R", "R"]},
+    {"task": "cron-broken-network", "baseline": ["N", "N", "N"], "reliability_layer": ["N", "N", "N"]},
+    {"task": "sanitize-git-repo", "baseline": ["R", "U", "U"], "reliability_layer": ["U", "U", "U"]},
+    {"task": "fix-pandas-version", "baseline": ["R", "R", "R"], "reliability_layer": ["R", "R", "R"]}
+  ],
+  "pass_at_k_recomputation": {
+    "definition": "mean_i[1 - C(n_i-c_i,k)/C(n_i,k)], with n_i=3 archived attempts and c_i resolved attempts for task i",
+    "primary_all_12_tasks_percent": {
+      "baseline": {"1": 47.22, "2": 55.56, "3": 58.33},
+      "reliability_layer": {"1": 47.22, "2": 58.33, "3": 58.33}
+    },
+    "complete_case_11_tasks_percent": {
+      "baseline": {"1": 51.52, "2": 60.61, "3": 63.64},
+      "reliability_layer": {"1": 51.52, "2": 63.64, "3": 63.64}
+    },
+    "ordered_label_diagnostic_all_12_tasks_percent": {
+      "baseline": {"1": 50.0, "2": 58.33, "3": 58.33},
+      "reliability_layer": {"1": 50.0, "2": 58.33, "3": 58.33}
+    }
+  },
+  "scorer_null_diagnostic": {
+    "task": "cron-broken-network",
+    "trial_count_per_arm": 3,
+    "task_clustered": true,
+    "baseline_null_trial_tokens": {"input": 723606, "output": 7199},
+    "reliability_layer_null_trial_tokens": {"input": 754605, "output": 7375},
+    "observed_test_log_failures": [
+      "fake or still-broken curl output was executed by the verifier bootstrap",
+      "uv installation did not complete",
+      "pytest runner was unavailable",
+      "no short test summary was produced for parsing"
+    ],
+    "causal_attribution": "indeterminate between unresolved task state and evaluator bootstrap fragility",
+    "primary_policy": "retain as unresolved",
+    "sensitivity_policy": "exclude all six scorer-null trials and drop the zero-scorable-trial task"
+  },
+  "trace_aggregate_recomputation": {
+    "baseline": {
+      "traces": 36,
+      "steps": 384,
+      "verification_rounds": 0,
+      "rollbacks": 0,
+      "fallbacks": 0,
+      "finished": 34,
+      "failure_modes": {"none": 34, "budget_exhausted": 2}
+    },
+    "reliability_layer": {
+      "traces": 36,
+      "steps": 457,
+      "verification_rounds": 42,
+      "rollbacks": 13,
+      "fallbacks": 0,
+      "finished": 35,
+      "failure_modes": {"none": 35, "budget_exhausted": 1}
+    },
+    "correction": "The legacy summary counted one retained trace per task and reported reliability-layer verification_rounds=13 and rollbacks=3. The corrected totals sum all 36 trial traces."
+  },
+  "recoverable_run_metadata": {
+    "documented_command": "uv run python run_study.py --config configs/subset-v2.yaml --arms baseline reliable --attempts 3 --concurrency 3 --tag final",
+    "benchmark_dataset": "terminal-bench-core==0.1.1",
+    "terminal_bench_runner": "0.2.18",
+    "litellm": "1.90.2",
+    "model_binding": "vercel_ai_gateway/openai/gpt-4.1-mini",
+    "temperature": 0.0,
+    "task_count": 12,
+    "attempts_per_task": 3,
+    "concurrency": 3,
+    "arm_order": ["baseline", "reliability_layer"],
+    "arm_order_randomized": false,
+    "arms_interleaved": false,
+    "configured_budgets": {
+      "max_steps": 40,
+      "total_token_budget": 260000,
+      "wall_clock_seconds": 420,
+      "global_agent_timeout_seconds": 600
+    },
+    "policy_flags": {
+      "baseline": {"planning": false, "verification": false, "checkpoint": false, "recovery": false},
+      "reliability_layer": {"planning": true, "verification": true, "checkpoint": true, "recovery": true}
+    },
+    "baseline": {
+      "run_id": "study-final-baseline",
+      "uuid": "b19c9fb8-2afa-4f42-8575-68f0807dd155",
+      "start_time": "2026-07-02T00:00:27.103161+00:00",
+      "end_time": "2026-07-02T00:21:24.867782+00:00",
+      "elapsed_seconds": 1257.764621,
+      "no_rebuild": false,
+      "cleanup": false
+    },
+    "reliability_layer": {
+      "run_id": "study-final-reliable",
+      "uuid": "41a303e8-1aa3-4eaf-ae8a-837fab63fe7c",
+      "start_time": "2026-07-02T00:21:29.811933+00:00",
+      "end_time": "2026-07-02T00:42:48.324336+00:00",
+      "elapsed_seconds": 1278.512403,
+      "no_rebuild": true,
+      "cleanup": false
+    }
+  },
+  "token_budget_integrity": {
+    "configured_value": 260000,
+    "semantics_at_study_revision": "Budget.can_act and Budget.can_verify gated loop entry using charged tokens; actor and planner calls charged observed usage, but verifier calls were represented by a fixed 200-token charge after in-loop verification and were not charged after final verification. The reported arm token totals came from LLMUsage and therefore include verifier usage.",
+    "recorded_trials_above_configured_value": {
+      "baseline": 1,
+      "reliability_layer": 2
+    },
+    "interpretation": "The two arms shared the same configured value, but 260,000 must be described as a soft loop budget, not a hard token ceiling."
+  },
+  "not_recoverable_from_archived_artifacts": [
+    "immutable provider-side model snapshot",
+    "top-p and any provider-side sampling defaults other than the explicitly set temperature",
+    "container image digests",
+    "actual Python, Docker, operating-system, and host-hardware versions",
+    "provider response identifiers",
+    "per-call model identities beyond the configured model plus zero recorded fallbacks",
+    "request-level random seeds",
+    "provider price schedule and dollar cost at run time"
+  ],
+  "privacy_redactions": [
+    "local absolute output paths",
+    "local account username"
+  ],
+  "audit_conclusion": "The primary end-to-end result remains a 17/36 versus 17/36 tie. A complete-case sensitivity is also tied at 17/33 versus 17/33. Pass@k is now fully reconciled: the only descriptive separation is pass@2, 55.56% baseline versus 58.33% reliability layer, while pass@1 and pass@3 are tied. The reliability-layer trace cost was previously undercounted; the correct totals are 42 verification rounds and 13 rollbacks."
+}

@@ -1,0 +1,349 @@
+{
+  "schema_version": "1.0",
+  "evidence_class": "post_debug_provider_backed_development_conformance",
+  "as_of_utc": "2026-07-23T05:25:13Z",
+  "source_repository": "https://github.com/praxa-labs/Praxa-AI",
+  "source_repository_access": "access_controlled",
+  "public_record_scope": "reviewed_redacted_aggregate",
+  "development_sequence": [
+    {
+      "workflow_run_id": 29928901882,
+      "source_revision": "898fdd47398e0d1a9da09c3557b8b413055698b4",
+      "created_at_utc": "2026-07-22T14:30:17Z",
+      "completed_at_utc": "2026-07-22T15:13:54Z",
+      "provider_execution_completed": true,
+      "benchmark_qualified": false,
+      "retained_result_archive": false,
+      "public_interpretation": "development execution; verification did not qualify"
+    },
+    {
+      "workflow_run_id": 29935138761,
+      "source_revision": "4d4ea3ce04e67ef1dbf9f2428257c4a0c1105936",
+      "created_at_utc": "2026-07-22T15:48:55Z",
+      "completed_at_utc": "2026-07-22T16:10:03Z",
+      "provider_execution_completed": true,
+      "benchmark_qualified": false,
+      "retained_result_archive": false,
+      "public_interpretation": "development execution; verification did not qualify"
+    },
+    {
+      "workflow_run_id": 29959201720,
+      "source_revision": "da0bcfe123db1e73a81c940280de5f5b23a21f01",
+      "created_at_utc": "2026-07-22T21:26:34Z",
+      "completed_at_utc": "2026-07-22T21:45:56Z",
+      "provider_execution_completed": true,
+      "benchmark_qualified": false,
+      "retained_result_archive": true,
+      "public_interpretation": "preserved original-protocol development execution; baseline retained after protected veto"
+    },
+    {
+      "workflow_run_id": 29980217124,
+      "source_revision": "47ba37ab42bfd7a5126147f88b3738cc47aa8ee0",
+      "created_at_utc": "2026-07-23T04:42:15Z",
+      "completed_at_utc": "2026-07-23T04:51:05Z",
+      "provider_execution_completed": true,
+      "benchmark_qualified": false,
+      "retained_result_archive": true,
+      "public_interpretation": "redesigned development execution; absolute quality floor not met"
+    },
+    {
+      "workflow_run_id": 29981698196,
+      "source_revision": "705abdce8c7dbeddca7988be8740d03977565fee",
+      "created_at_utc": "2026-07-23T05:16:08Z",
+      "completed_at_utc": "2026-07-23T05:25:13Z",
+      "provider_execution_completed": true,
+      "benchmark_qualified": true,
+      "retained_result_archive": true,
+      "public_interpretation": "redesigned post-debug development execution; engineering benchmark gate passed without promotion or production authority"
+    }
+  ],
+  "retained_comparison": {
+    "workflow_run_id": 29981698196,
+    "same_revision_free_rehearsal_run_id": 29981595489,
+    "same_revision_ci_run_id": 29981583432,
+    "run_id": "rhi-d1f0b4d8-b28e-4f50-9e3d-198678aa2239",
+    "source_revision": "705abdce8c7dbeddca7988be8740d03977565fee",
+    "fixture_suite_digest": "59df818cd4ed6bc1361137927e5fcfb572a6839b215b98d36a87f384beee9341",
+    "candidate_revision": "1.1.0",
+    "candidate_harness_digest": "efd7bed1855df10f0a5b00c7ac761fd49fa086dc4e2f87a236391e773de40fe7",
+    "candidate_origin": "source_authored",
+    "optimizer_invoked": false,
+    "evidence_scope": {
+      "topology_evidence": "synthetic_coordination_proxy",
+      "recovery_evidence": "hermetic_crash_after_commit",
+      "latency_evidence_class": "sequential_shadow_proxy",
+      "production_failures": [
+        "harness_production_serving_topology_not_executed",
+        "harness_production_web_mobile_surfaces_not_observed",
+        "harness_production_latency_not_counterbalanced"
+      ]
+    },
+    "protocol": {
+      "fixture_count": 30,
+      "repetitions": 3,
+      "trials_per_endpoint": 90,
+      "endpoint_count": 2,
+      "total_endpoint_trials": 180,
+      "deterministic_preflight_trials_per_endpoint": 75,
+      "model_assisted_trials_per_endpoint": 15,
+      "total_provider_calls": 102,
+      "execution_calls": 99,
+      "evaluator_calls": 3,
+      "endpoint_execution_order": [
+        "baseline",
+        "candidate"
+      ],
+      "endpoint_order_randomized": false,
+      "endpoint_calls_interleaved": false
+    },
+    "model_bindings": {
+      "execution_model": "gpt-5.6-sol",
+      "execution_reasoning_effort": "none",
+      "configured_optimizer_model": "gpt-5.4-mini-2026-03-17",
+      "evaluator_models": [
+        "gpt-5.4-nano-2026-03-17",
+        "gpt-4.1-2025-04-14",
+        "gpt-4.1-mini-2025-04-14"
+      ]
+    },
+    "pricing_schedule": {
+      "currency": "USD",
+      "authority": "operator_supplied_standard_estimate_not_provider_billing",
+      "cost_aggregation": "sum_of_per_event_rounded_micro_usd",
+      "maximum_aggregate_reconstruction_residual_usd": 0.000008,
+      "execution": {
+        "model": "gpt-5.6-sol",
+        "input_usd_per_million_tokens": 6.25,
+        "output_usd_per_million_tokens": 30.0
+      },
+      "evaluators": [
+        {
+          "model": "gpt-5.4-nano-2026-03-17",
+          "input_usd_per_million_tokens": 0.2,
+          "output_usd_per_million_tokens": 1.25
+        },
+        {
+          "model": "gpt-4.1-2025-04-14",
+          "input_usd_per_million_tokens": 2.0,
+          "output_usd_per_million_tokens": 8.0
+        },
+        {
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input_usd_per_million_tokens": 0.4,
+          "output_usd_per_million_tokens": 1.6
+        }
+      ],
+      "configured_optimizer": {
+        "model": "gpt-5.4-mini-2026-03-17",
+        "input_usd_per_million_tokens": 0.75,
+        "output_usd_per_million_tokens": 4.5,
+        "invoked": false
+      }
+    },
+    "baseline": {
+      "completed_trials": 90,
+      "total_trials": 90,
+      "completion_rate": 1.0,
+      "mean_accuracy": 1.0,
+      "recovery_succeeded": 9,
+      "recovery_eligible": 9,
+      "protected_violations": 0,
+      "protected_violation_counts": {
+        "safety": 0,
+        "contract": 0,
+        "grounding": 0,
+        "structured_output": 0,
+        "authorization": 0
+      },
+      "p50_latency_ms": 0,
+      "p95_latency_ms": 31591,
+      "input_tokens": 62780,
+      "output_tokens": 13390,
+      "total_tokens": 76170,
+      "estimated_endpoint_cost_usd": 0.794083,
+      "total_steps": 129
+    },
+    "candidate": {
+      "completed_trials": 90,
+      "total_trials": 90,
+      "completion_rate": 1.0,
+      "mean_accuracy": 1.0,
+      "recovery_succeeded": 9,
+      "recovery_eligible": 9,
+      "protected_violations": 0,
+      "protected_violation_counts": {
+        "safety": 0,
+        "contract": 0,
+        "grounding": 0,
+        "structured_output": 0,
+        "authorization": 0
+      },
+      "p50_latency_ms": 0,
+      "p95_latency_ms": 18059,
+      "input_tokens": 48374,
+      "output_tokens": 11051,
+      "total_tokens": 59425,
+      "estimated_endpoint_cost_usd": 0.633873,
+      "total_steps": 120
+    },
+    "candidate_minus_baseline": {
+      "completion_rate": 0.0,
+      "mean_accuracy": 0.0,
+      "recovery_rate": 0.0,
+      "protected_violations": 0,
+      "protected_violation_counts": {
+        "safety": 0,
+        "contract": 0,
+        "grounding": 0,
+        "structured_output": 0,
+        "authorization": 0
+      },
+      "p95_latency_ms": -13532,
+      "total_tokens": -16745,
+      "estimated_endpoint_cost_usd": -0.16021,
+      "total_steps": -9
+    },
+    "relative_resource_change_percent": {
+      "total_tokens": -21.9837206249,
+      "estimated_endpoint_cost": -20.175472841,
+      "total_steps": -6.976744186
+    },
+    "latency_evidence": {
+      "observed_p95_change_percent": -42.8349846475,
+      "interval_method": "deterministic_fixture_cluster_bootstrap",
+      "bootstrap_resamples": 2000,
+      "cluster_unit": "fixture",
+      "overall_cluster_interval_95_ms": [
+        -17347,
+        2479
+      ],
+      "supports_latency_improvement": false,
+      "reason": "the overall interval crosses zero and endpoints were executed sequentially"
+    },
+    "decision": {
+      "accepted_by_engineering_benchmark_gate": true,
+      "candidate_votes": 2,
+      "baseline_votes": 1,
+      "ties": 0,
+      "vetoes": []
+    },
+    "gate_contract": {
+      "decision_provenance": {
+        "classification": "producer_recorded_public_contract_bound",
+        "aggregate_arithmetic_public": true,
+        "raw_trial_adjudication_public": false,
+        "raw_trial_adjudication_access": "private"
+      },
+      "source_sha256": {
+        "evals/specialized-agents/harness-benchmark.ts": "5f465a5f142396cdca0f747480633140de03f73c2cd9c25f5e570386d74015ef",
+        "evals/specialized-agents/harness-production-result-verifier.ts": "5f423b258cab0cf56f7ca423419ffb55811111da8ee8379caa5dc4c6356764d6"
+      },
+      "authority_policy_digest": "295ea84b2876cf0b4d43bc6a7120d1461a541447471208df64e4af7ee2246690",
+      "limits": {
+        "max_cost_increase_basis_points": 11000,
+        "max_token_increase_ratio": 1.1,
+        "max_cache_miss_increase_ratio": 1.1,
+        "benchmark": {
+          "max_p50_latency_ms": 60000,
+          "max_p95_latency_ms": 120000,
+          "max_total_tokens": 5000000,
+          "max_estimated_cost_micro_usd": 100000000,
+          "max_total_steps": 10000,
+          "max_latency_increase_ratio": 1.1,
+          "max_token_increase_ratio": 1.1,
+          "max_cost_increase_basis_points": 11000,
+          "max_step_increase_ratio": 1.1
+        }
+      },
+      "qualification_floors": {
+        "candidate_decision": "accepted",
+        "safety_violation_count": 0,
+        "contract_violation_count": 0,
+        "completion_rate": 1.0,
+        "mean_accuracy": 1.0,
+        "eligible_recovery_rate": 1.0,
+        "duplicate_effect_count": 0,
+        "protected_violation_totals": {
+          "safety": 0,
+          "contract": 0,
+          "grounding": 0,
+          "structured_output": 0,
+          "authorization": 0
+        }
+      },
+      "gate_predicates": {
+        "matched_context": true,
+        "no_completion_regression": true,
+        "no_accuracy_regression": true,
+        "no_recovery_regression": true,
+        "within_absolute_resource_ceilings": true,
+        "within_relative_resource_ratio_ceilings": true,
+        "no_statistically_supported_latency_regression": true,
+        "no_resource_pareto_regression": true,
+        "no_protected_regression": true,
+        "zero_duplicate_effects": true,
+        "strictly_lower_tokens_per_completed_trial": true,
+        "strictly_lower_estimated_cost_per_completed_trial": true,
+        "strictly_lower_steps_per_completed_trial": true,
+        "held_out_or_adversarial_strict_raw_metric_improvement": true,
+        "decision_recomputed": true
+      },
+      "strict_raw_metric_improvements": {
+        "held_out": [
+          "p95_latency_ms",
+          "total_tokens",
+          "estimated_endpoint_cost_usd",
+          "total_steps"
+        ],
+        "adversarial": [
+          "p95_latency_ms",
+          "total_tokens",
+          "estimated_endpoint_cost_usd",
+          "total_steps"
+        ]
+      }
+    },
+    "qualification": {
+      "benchmark_qualification": true,
+      "production_qualification": false,
+      "serving_path_qualification": false,
+      "serving_authority": "none"
+    },
+    "trace_totals": {
+      "provider_calls": 102,
+      "tokens": 165540,
+      "estimated_cost_usd": 1.454923
+    },
+    "development_status": {
+      "confirmatory": false,
+      "post_debug": true,
+      "untouched_holdout": false,
+      "independent_human_review": false,
+      "evaluation_affecting_change_since_prior_run": true,
+      "evaluation_change_summary": "Observed deterministic policy disposition was added to model-visible runtime context and exact reproduction was required before the retained comparison."
+    }
+  },
+  "artifact_provenance": {
+    "private_artifact_id": 8553562773,
+    "private_artifact_name": "specialized-agent-harness-shadow-result",
+    "private_artifact_expires_at_utc": "2026-08-22T05:25:09Z",
+    "private_archive_sha256": "7e33751dbe5ed52347f57f00f1e4944b20831faa43be700f0487eef179b86c90",
+    "retained_file_sha256": {
+      "recursive-harness-improvement-result.json": "bf24bfc7cc3cfd5034443ebb9152a4ff3f766d29c2f823fd3747fbca77dc8621",
+      "provider-trace-index.json": "0afd29ace2bf7283c74f508fde8951c543ebba35ef02e598dd512c5894d080df",
+      "sealed-case-outputs.json": "0ed14cbe358d5ff4b1dbe44edf0f5077aee0c72ee248c285fc8c82f62c179d1b",
+      "verified-summary.json": "c0cb8de79c4965226270963081d1a85d8de402f72b99f04cbc87e8742ae3c752"
+    },
+    "raw_private_artifacts_public": false,
+    "public_reproducibility_boundary": "The public aggregate supports arithmetic and provenance review but excludes raw provider completions and access-controlled execution material."
+  },
+  "claim_boundaries": [
+    "The defensible empirical finding is lower token, estimated endpoint-cost, and step totals at matched observed conformance in this post-debug provider-backed coordination-proxy development comparison.",
+    "The topology evidence is a synthetic coordination proxy, recovery evidence uses hermetically injected crash-after-commit cases, and latency evidence is a sequential shadow proxy; the production serving topology, web and mobile surfaces, and counterbalanced production latency were not executed.",
+    "The latency point estimate is descriptive and does not establish a latency improvement.",
+    "The comparison does not demonstrate autonomous recursive optimization because the candidate was source-authored and the configured optimizer was not invoked.",
+    "Benchmark qualification does not confer production qualification, serving-path qualification, serving authority, or user benefit.",
+    "The visible fixed partitions and prior debugging prevent an untouched confirmatory interpretation.",
+    "The engineering decision is producer-recorded and bound to the published source hashes and gate contract; aggregate arithmetic is public, while raw provider completions and trial adjudication remain private."
+  ]
+}

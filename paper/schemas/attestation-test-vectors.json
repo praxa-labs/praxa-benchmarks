@@ -1,0 +1,57 @@
+{
+  "fixture_version": "1.1.0",
+  "purpose": "Deterministic non-production vectors for verifying the Praxa v2 noncircular RFC 8785 plus Ed25519 attestation projection.",
+  "warning": "The private seed is public test material and must never be used outside schema conformance tests.",
+  "algorithm": "Ed25519",
+  "canonicalization": "RFC8785-JCS",
+  "test_private_seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "test_public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+  "test_signer_key_id": "ed25519-sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+  "vectors": [
+    {
+      "id": "trial-record-projection",
+      "omitted_member": "/record_attestation",
+      "domain_prefix": "PRAXA-TRIAL-RECORD-V2\n",
+      "projected_object": {
+        "record_type": "praxa_experimental_trial",
+        "schema_version": "2.0.0",
+        "trial_id": "fixture-trial-0001"
+      },
+      "canonical_json_utf8": "{\"record_type\":\"praxa_experimental_trial\",\"schema_version\":\"2.0.0\",\"trial_id\":\"fixture-trial-0001\"}",
+      "signing_bytes_hex": "50524158412d545249414c2d5245434f52442d56320a7b227265636f72645f74797065223a2270726178615f6578706572696d656e74616c5f747269616c222c22736368656d615f76657273696f6e223a22322e302e30222c22747269616c5f6964223a22666978747572652d747269616c2d30303031227d",
+      "payload_sha256": "69c0890e376e2549442c015c4aaa3e92e405f7b779810ee7194dcab8f5e3313b",
+      "signature_base64": "Kf8mxTXEI+fFMOaDMH+YymsczmBrooawTb8wew+1mC5VFTai6CDIi2GY0CTC+b0ZwZthxyrWYLCKT57LfodRDA==",
+      "timestamp_target_sha256": "badeec3073e19b3d4b7d6c24c79a0513bf6b71c18af61fbb152d84359050c377"
+    },
+    {
+      "id": "preregistration-projection",
+      "omitted_member": "/attestation",
+      "domain_prefix": "PRAXA-PREREG-MANIFEST-V2\n",
+      "projected_object": {
+        "manifest_id": "fixture-manifest-0001",
+        "record_type": "praxa_v2_preregistration",
+        "schema_version": "2.0.0"
+      },
+      "canonical_json_utf8": "{\"manifest_id\":\"fixture-manifest-0001\",\"record_type\":\"praxa_v2_preregistration\",\"schema_version\":\"2.0.0\"}",
+      "signing_bytes_hex": "50524158412d5052455245472d4d414e49464553542d56320a7b226d616e69666573745f6964223a22666978747572652d6d616e69666573742d30303031222c227265636f72645f74797065223a2270726178615f76325f707265726567697374726174696f6e222c22736368656d615f76657273696f6e223a22322e302e30227d",
+      "payload_sha256": "8e01619d678e51836a064a4652036ba6727589b86da41438da1ab07d078963b9",
+      "signature_base64": "NHRZyxt/vgXwr5LS7iG1RSgxeiFqUiy6SiWYQjsHgfC1NjaR9IHfooBX6b81gUrTihrkHb9c1GTKEluAT17tBQ==",
+      "timestamp_target_sha256": "dd23472b8333029b288aea196cfcfc77a351e66e50ae7310a094bddb43eef589"
+    },
+    {
+      "id": "database-lock-projection",
+      "omitted_member": "/attestation",
+      "domain_prefix": "PRAXA-DATABASE-LOCK-V2\n",
+      "projected_object": {
+        "lock_id": "fixture-lock-0001",
+        "record_type": "praxa_database_lock",
+        "schema_version": "2.0.0"
+      },
+      "canonical_json_utf8": "{\"lock_id\":\"fixture-lock-0001\",\"record_type\":\"praxa_database_lock\",\"schema_version\":\"2.0.0\"}",
+      "signing_bytes_hex": "50524158412d44415441424153452d4c4f434b2d56320a7b226c6f636b5f6964223a22666978747572652d6c6f636b2d30303031222c227265636f72645f74797065223a2270726178615f64617461626173655f6c6f636b222c22736368656d615f76657273696f6e223a22322e302e30227d",
+      "payload_sha256": "590e15e05f02362b1b5213e5ed31b72b72cdb9edb6eefc5ee99fb10349fc7752",
+      "signature_base64": "4o4R5F9RwP8CIPMhFSCcjArRnrukf+adL8g9QOJomAgvc+2ixaTpbDDjFXKypV6sJYWmXjzpZcdnfxHaZplnCw==",
+      "timestamp_target_sha256": "7afcbf44ba623a7a74c990fa83a1f0d7c22d92dba9cddde4cbaa03d5caacacd5"
+    }
+  ]
+}
