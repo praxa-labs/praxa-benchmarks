@@ -3,8 +3,8 @@
 This repository publishes reviewed, redacted Praxa benchmark methods and evidence.
 It contains the public artifact package for the following preprint:
 
-> Stefan Creadore. **From Proposal to Verified Effect: Praxa, an Evidence-Bound
-> Harness for Governed AI Agent Execution.** Praxa Labs, July 22, 2026; revised July 27, 2026.
+> Stefan G. Creadore. **From Proposal to Verified Effect: Praxa, an Evidence-Bound
+> Harness for Governed AI Agent Execution.** Independent Researcher, July 22, 2026; revised July 27, 2026.
 
 ## Read the preprint
 
@@ -74,10 +74,10 @@ bindings, independent custody, and execution authority are supplied.
 
 ## License status
 
-No reuse license is attached to this release. Public visibility permits review,
+No reuse license is attached to the repository. Public visibility permits review,
 but does not by itself grant permission to copy, modify, or redistribute the
-paper, code, or data. Praxa Labs must select the repository licenses and the
-arXiv distribution license before formal submission or third-party reuse.
+code or data. The author selected CC BY 4.0 for the arXiv article distribution;
+that selection does not license the repository artifacts.
 
 ## Public project links
 
@@ -97,9 +97,9 @@ binding where applicable, metric definition, limitations, and evidence class.
 
 ```bibtex
 @misc{creadore2026praxa,
-  author       = {Stefan Creadore},
+  author       = {Stefan G. Creadore},
   title        = {From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution},
-  howpublished = {Praxa Labs preprint},
+  howpublished = {Independent Researcher preprint},
   year         = {2026},
   month        = jul,
   url          = {https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.4.0}

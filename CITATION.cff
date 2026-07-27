@@ -4,8 +4,9 @@ title: "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for G
 type: dataset
 authors:
   - family-names: Creadore
-    given-names: Stefan
-    affiliation: Praxa Labs
+    given-names: Stefan G.
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0000-0003-2268-053X"
 date-released: "2026-07-27"
 version: 1.4.0
 repository-code: "https://github.com/praxa-labs/praxa-benchmarks"
@@ -21,8 +22,9 @@ preferred-citation:
   type: article
   authors:
     - family-names: Creadore
-      given-names: Stefan
-      affiliation: Praxa Labs
+      given-names: Stefan G.
+      affiliation: Independent Researcher
+      orcid: "https://orcid.org/0000-0003-2268-053X"
   title: "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
   year: 2026
   month: 7

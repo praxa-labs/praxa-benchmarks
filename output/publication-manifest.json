@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "paper_title": "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution",
-  "author": "Stefan Creadore",
-  "affiliation": "Praxa Labs",
+  "author": "Stefan G. Creadore",
+  "affiliation": "Independent Researcher, Valrico, Florida, United States",
   "publication_date": "2026-07-22",
   "revision_date": "2026-07-27",
   "publication_version": "1.4.0",
@@ -39,28 +39,28 @@
   },
   "sources": {
     "README.md": {
-      "sha256": "0f6dd784a3e36d88c7d2a3c61b0b884fe6b26c137dba77f6ba7eafe4103b764c",
-      "bytes": 6608
+      "sha256": "0c2df8e2ccf087ff54afc17b70aaa984a35db3838ea51eb2d62a668278993626",
+      "bytes": 6627
     },
     "CITATION.cff": {
-      "sha256": "7c2feaed3c23baac22d0bb5e9ce4a90851abe70c90781f58ea5204901b2ac2aa",
-      "bytes": 932
+      "sha256": "d2e5e1961d51454f00eec4d34e04fdc4527888873398b8491fccb45decf9bcb8",
+      "bytes": 1066
     },
     "paper/README.md": {
-      "sha256": "ff86995c9ce9ec25cf0a558b3ec58f99367fd3cbb358742ade1b30f78b1e42a3",
-      "bytes": 7550
+      "sha256": "2b2f803582dbfc24d68d6cb3320169a0ef1ccf68c0de4bd3e814fca7ccc6d338",
+      "bytes": 7698
     },
     "paper/arxiv-metadata.json": {
-      "sha256": "ef4d57e6dcd5fed6348a04d3f2241cfd45acf61caf091d5261a7c74a83d56c21",
-      "bytes": 2626
+      "sha256": "f8f33ced04032be54d47cdbea7cc42bd119c0a3911c43b94a242a4f888ec97a8",
+      "bytes": 2706
     },
     "paper/PIPELINE-IMPROVEMENT-ROADMAP.md": {
       "sha256": "f21ca3446020548b4e713a8ce4c78feb8ea784cd966835c5a5f49ecadcf125cd",
       "bytes": 11554
     },
     "paper/main.tex": {
-      "sha256": "b72c3081a48ce7344ca59533ef2ab8c0e677428a138e129c88060409a80f636c",
-      "bytes": 93296
+      "sha256": "a29ff597c2b4b3726158b9fe157d8c102a1c45561873c1ef47ab8bd70f617126",
+      "bytes": 93447
     },
     "paper/references.bib": {
       "sha256": "3dd16eb49eb39b8257f5a545fac5fe34a3ef28627a577ca12fbebb30389a408d",
@@ -171,20 +171,20 @@
       "bytes": 20196
     },
     "paper/scripts/build_publication.py": {
-      "sha256": "d35d76650d3dba4584270e150afa01a229e9c51f4db2f246cc309dabb33825a4",
-      "bytes": 8382
+      "sha256": "32cb85a4f2edf56af7dde96185e694a489af3acc16ceac46a777d3490ba43d97",
+      "bytes": 8430
     },
     "paper/scripts/finish_docx.py": {
-      "sha256": "7b4339d3501df1001880eff2bc0db274921fd6dfa22e81a72aab5dec6c3d29a7",
-      "bytes": 8989
+      "sha256": "25f236c22a5107e3132c16772358ef78abfe303e6ef5855515d05c20e89495db",
+      "bytes": 9020
     },
     "paper/scripts/make_contact_sheet.py": {
       "sha256": "61e354c4825407192897e1a0ddf53fe14c799d146c7dbff0997570bcf7f43bba",
       "bytes": 2052
     },
     "paper/scripts/validate_publication.py": {
-      "sha256": "a3f0d59258848d070af220a2cc74cc532148164cc98bec73d8728625b05ccbc3",
-      "bytes": 67614
+      "sha256": "f56cee759d6a21e5325397ba9fee897b1f2b416fa48e803f3cd9ae6b7a213fda",
+      "bytes": 67894
     },
     "paper/figures/architecture.pdf": {
       "sha256": "942ea6b9c8ca47d4c385ea27940653deba81fcc86deb35281d7f8d85b7c75326",
@@ -221,16 +221,16 @@
   },
   "artifacts": {
     "output/pdf/praxa-harness-preprint.pdf": {
-      "sha256": "1af2a38a17d3cab2e12ebd45a15828bc877b03f560f74d22f43dc3b4e9d9a2a9",
-      "bytes": 348300
+      "sha256": "ce8738822ec55611e6b6b212eaab85c3eb05966d1be177fbb30918f30afe167b",
+      "bytes": 349951
     },
     "output/doc/praxa-harness-preprint.docx": {
-      "sha256": "2881d0978f80bb7f0ecd3db62387d207b957ace150ed481c8a65df7338596385",
-      "bytes": 228167
+      "sha256": "bc779c1bad6c7588e2875dc31c5041896c48f43e8b2e66d919a8bc6c60a07506",
+      "bytes": 228344
     },
     "output/arxiv/praxa-harness-arxiv-source.zip": {
-      "sha256": "a9bd77aa22d962accf28ef00abe4351cd85682370a31a20d4fba86c64af97f84",
-      "bytes": 201766
+      "sha256": "5020ebbe79e5b67a3dc4727162fe5ca1978dff7326efdd098ff877dd5a2adce9",
+      "bytes": 201851
     }
   }
 }

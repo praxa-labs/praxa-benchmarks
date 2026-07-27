@@ -225,12 +225,14 @@ def finish(path: Path) -> None:
     document.core_properties.title = (
         "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
     )
-    document.core_properties.author = "Stefan Creadore"
+    document.core_properties.author = "Stefan G. Creadore"
     document.core_properties.subject = "AI agent execution governance, engineering validation, and benchmark methodology"
     document.core_properties.keywords = (
         "AI agents, agent harness, authorization, external-effect verification, reconciliation, benchmark evaluation"
     )
-    document.core_properties.comments = "Praxa Labs preprint dated July 22, 2026; revised July 24, 2026"
+    document.core_properties.comments = (
+        "Independent Researcher preprint dated July 22, 2026; revised July 27, 2026"
+    )
     document.core_properties.created = publication_timestamp
     document.core_properties.modified = publication_timestamp
 

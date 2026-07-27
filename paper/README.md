@@ -19,7 +19,7 @@ aggregate evidence, and arXiv source archive are derived publication artifacts.
 | [`protocols/`](protocols) | Frozen prospective governance and Terminal-Bench 2.1 methods | Protocol evidence only; activation and all confirmatory outcomes remain HOLD |
 | [`schemas/`](schemas) | Trial-record, preregistration, signed database-lock, content-bound reconciliation, provider-history, and learning-loop evidence contracts | Exact supplied schedule/record reconciliation plus structural validation; artifact retrieval, custody, and signer trust remain separate |
 | [`PIPELINE-IMPROVEMENT-ROADMAP.md`](PIPELINE-IMPROVEMENT-ROADMAP.md) | Falsifiable engineering and evaluation program for a competitive agentic pipeline | Prospective plan; no new benchmark result |
-| [`arxiv-metadata.json`](arxiv-metadata.json) | Canonical arXiv title, author, categories, abstract, comments, license, and author-confirmation state | Submission metadata only; license and attestations remain author-controlled |
+| [`arxiv-metadata.json`](arxiv-metadata.json) | Canonical arXiv title, author, categories, abstract, comments, license, and author-confirmation state | Submission metadata only; CC BY 4.0 and author attestations follow the author's most recent same-day arXiv submission precedent |
 | [`figures/`](figures) | Deterministically generated plots and schematics | Quantitative plots derive from reviewed aggregates; architecture and evidence maps are labeled schematics |
 
 Raw provider transcripts are intentionally excluded because they may contain
@@ -32,8 +32,9 @@ review. The access-controlled source repository remains independent from this
 public publication repository.
 
 No reuse license is currently attached to the repository. Public review is
-available, but formal submission and third-party reuse require an author-selected
-repository license and arXiv distribution license.
+available, but third-party reuse of repository artifacts requires an
+author-selected repository license. The author selected CC BY 4.0 for the arXiv
+article distribution; that selection does not license the repository artifacts.
 
 ## Build
 

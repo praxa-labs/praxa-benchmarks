@@ -58,7 +58,14 @@ def validate_arxiv_metadata(tex: str, submission_ready: bool) -> None:
     require(metadata["cross_list_categories"] == ["cs.SE"], "arXiv cross-list category drift")
     require(metadata["title"] == TITLE, "arXiv title drift")
     require(
-        metadata["authors"] == [{"name": "Stefan Creadore", "affiliation": "Praxa Labs"}],
+        metadata["authors"]
+        == [
+            {
+                "name": "Stefan G. Creadore",
+                "affiliation": "Independent Researcher, Valrico, Florida, United States",
+                "orcid": "0000-0003-2268-053X",
+            }
+        ],
         "arXiv author metadata drift",
     )
 
@@ -1118,7 +1125,9 @@ def validate_source(submission_ready: bool = False) -> None:
     tex = (PAPER / "main.tex").read_text(encoding="utf-8")
     validate_arxiv_metadata(tex, submission_ready)
     for expected in (
-        "Stefan Creadore",
+        "Stefan G. Creadore",
+        "Independent Researcher, Valrico, Florida, United States",
+        "0000-0003-2268-053X",
         "Praxa Labs",
         "July 22, 2026",
         "July 27, 2026",
@@ -1195,7 +1204,7 @@ def validate_pdf() -> None:
     )
     for expected in (
         "From Proposal to Verified Effect",
-        "Stefan Creadore",
+        "Stefan G. Creadore",
         "17/36",
         "37.11%",
         "5.0%",
@@ -1226,7 +1235,7 @@ def validate_docx() -> None:
         require(len([name for name in names if name.startswith("word/media/")]) >= 8, "DOCX images are missing")
         for expected in (
             "From Proposal to Verified Effect",
-            "Stefan Creadore",
+            "Stefan G. Creadore",
             "17/36",
             "37.11%",
             "5.0%",

@@ -207,8 +207,8 @@ def write_manifest() -> None:
     manifest = {
         "schema_version": "1.0",
         "paper_title": PAPER_TITLE,
-        "author": "Stefan Creadore",
-        "affiliation": "Praxa Labs",
+        "author": "Stefan G. Creadore",
+        "affiliation": "Independent Researcher, Valrico, Florida, United States",
         "publication_date": "2026-07-22",
         "revision_date": "2026-07-27",
         "publication_version": "1.4.0",
