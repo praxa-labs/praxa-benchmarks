@@ -19,6 +19,7 @@ aggregate evidence, and arXiv source archive are derived publication artifacts.
 | [`protocols/`](protocols) | Frozen prospective governance and Terminal-Bench 2.1 methods | Protocol evidence only; activation and all confirmatory outcomes remain HOLD |
 | [`schemas/`](schemas) | Trial-record, preregistration, signed database-lock, content-bound reconciliation, provider-history, and learning-loop evidence contracts | Exact supplied schedule/record reconciliation plus structural validation; artifact retrieval, custody, and signer trust remain separate |
 | [`PIPELINE-IMPROVEMENT-ROADMAP.md`](PIPELINE-IMPROVEMENT-ROADMAP.md) | Falsifiable engineering and evaluation program for a competitive agentic pipeline | Prospective plan; no new benchmark result |
+| [`arxiv-metadata.json`](arxiv-metadata.json) | Canonical arXiv title, author, categories, abstract, comments, license, and author-confirmation state | Submission metadata only; license and attestations remain author-controlled |
 | [`figures/`](figures) | Deterministically generated plots and schematics | Quantitative plots derive from reviewed aggregates; architecture and evidence maps are labeled schematics |
 
 Raw provider transcripts are intentionally excluded because they may contain
@@ -73,7 +74,7 @@ validation to detect missing or stale inputs. The publication manifest records
 the Python, Matplotlib, python-docx, jsonschema, cryptography, Tectonic, Pandoc,
 and figure-font identities used for the release build, and checksums the lock
 file and build scripts. Figure/PDF metadata, DOCX core and ZIP timestamps, and
-the arXiv ZIP timestamps use the fixed `2026-07-24T12:00:00Z` revision reproducibility
+the arXiv ZIP timestamps use the fixed `2026-07-27T04:00:00Z` revision reproducibility
 epoch, so repeated builds in the pinned environment are byte-identical.
 
 ## Reproduce the underlying measurements
@@ -94,5 +95,11 @@ provider/model environment.
 ## arXiv submission note
 
 The package is build- and validation-ready but has not been assigned an arXiv identifier.
+The primary category is `cs.AI`, with `cs.SE` requested as a cross-list. The
+canonical portal metadata is [`arxiv-metadata.json`](arxiv-metadata.json); its
+abstract is ASCII-only and limited to arXiv's 1,920-character maximum. Run
+`validate_publication.py --submission-ready` before upload to require an
+author-selected irrevocable distribution license and explicit identity,
+affiliation, and submission-consent confirmations.
 After arXiv accepts a submission, add the identifier to `CITATION.cff`, the root
 README, and the manuscript metadata in a new reviewed commit.

@@ -29,7 +29,16 @@ PDF = ROOT / "output" / "pdf" / "praxa-harness-preprint.pdf"
 DOCX = ROOT / "output" / "doc" / "praxa-harness-preprint.docx"
 ARXIV = ROOT / "output" / "arxiv" / "praxa-harness-arxiv-source.zip"
 MANIFEST = ROOT / "output" / "publication-manifest.json"
+ARXIV_METADATA = PAPER / "arxiv-metadata.json"
 TITLE = "From Proposal to Verified Effect: Praxa, an Evidence-Bound Harness for Governed AI Agent Execution"
+ARXIV_LICENSES = {
+    "arXiv.org perpetual, non-exclusive",
+    "CC BY 4.0",
+    "CC BY-SA 4.0",
+    "CC BY-NC-SA 4.0",
+    "CC BY-NC-ND 4.0",
+    "CC0 1.0",
+}
 
 
 def require(condition: bool, message: str) -> None:
@@ -39,6 +48,60 @@ def require(condition: bool, message: str) -> None:
 
 def read_json(name: str) -> dict:
     return json.loads((PAPER / "data" / name).read_text(encoding="utf-8"))
+
+
+def validate_arxiv_metadata(tex: str, submission_ready: bool) -> None:
+    metadata = json.loads(ARXIV_METADATA.read_text(encoding="utf-8"))
+    require(metadata["schema_version"] == "1.0", "arXiv metadata schema version drift")
+    require(metadata["submission_version"] == "1.4.0", "arXiv submission version drift")
+    require(metadata["primary_category"] == "cs.AI", "arXiv primary category must be cs.AI")
+    require(metadata["cross_list_categories"] == ["cs.SE"], "arXiv cross-list category drift")
+    require(metadata["title"] == TITLE, "arXiv title drift")
+    require(
+        metadata["authors"] == [{"name": "Stefan Creadore", "affiliation": "Praxa Labs"}],
+        "arXiv author metadata drift",
+    )
+
+    abstract_match = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex, flags=re.DOTALL)
+    require(abstract_match is not None, "Manuscript abstract is missing")
+    tex_abstract = re.sub(r"\s+", " ", abstract_match.group(1).replace(r"\%", "%")).strip()
+    abstract = metadata["abstract"]
+    require(abstract == tex_abstract, "arXiv abstract differs from the manuscript abstract")
+    require(abstract.isascii(), "arXiv abstract must contain ASCII characters only")
+    require(len(abstract) <= 1920, f"arXiv abstract exceeds 1,920 characters: {len(abstract)}")
+
+    comments = metadata["comments"]
+    require(comments.isascii(), "arXiv comments must contain ASCII characters only")
+    require(len(comments) <= 256, f"arXiv comments exceed 256 characters: {len(comments)}")
+    require(
+        re.fullmatch(
+            r"\d+ pages, 8 figures\. Engineering validation and descriptive pilot\. "
+            r"Public artifacts: https://github\.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1\.4\.0",
+            comments,
+        )
+        is not None,
+        "arXiv comments format drift",
+    )
+    for field in ("report_number", "journal_reference", "doi"):
+        require(metadata[field] is None, f"Unexpected arXiv {field} value")
+
+    license_name = metadata["license"]
+    license_status = metadata["license_status"]
+    confirmations = metadata["author_confirmation"]
+    require(
+        set(confirmations)
+        == {"identity_confirmed", "affiliation_confirmed", "submission_consent_confirmed"},
+        "arXiv confirmation fields drift",
+    )
+    require(all(isinstance(value, bool) for value in confirmations.values()), "arXiv confirmations must be booleans")
+    if license_name is None:
+        require(license_status == "author_selection_required", "Missing arXiv license must remain author-gated")
+    else:
+        require(license_name in ARXIV_LICENSES, f"Unsupported arXiv license selection: {license_name}")
+        require(license_status == "author_selected", "Selected arXiv license lacks author-selected status")
+    if submission_ready:
+        require(license_name in ARXIV_LICENSES, "Author must select an irrevocable arXiv distribution license")
+        require(all(confirmations.values()), "Author identity, affiliation, and submission consent must be confirmed")
 
 
 def sha256(path: Path) -> str:
@@ -198,7 +261,7 @@ def validate_protocol_contracts() -> None:
     require(len(fixture_result["cases"]) >= 28, "Schema fixture suite is missing fail-closed cases")
 
 
-def validate_source() -> None:
+def validate_source(submission_ready: bool = False) -> None:
     validation = read_json("validation-summary.json")
     require(validation["evidence_class"] == "repository_local_regression_baseline", "Wrong validation evidence class")
     require(validation["execution_custody"] == "author_run_project_environment", "Validation custody must remain explicit")
@@ -1053,11 +1116,12 @@ def validate_source() -> None:
     validate_protocol_contracts()
 
     tex = (PAPER / "main.tex").read_text(encoding="utf-8")
+    validate_arxiv_metadata(tex, submission_ready)
     for expected in (
         "Stefan Creadore",
         "Praxa Labs",
         "July 22, 2026",
-        "July 24, 2026",
+        "July 27, 2026",
         "https://praxa.io",
         "https://docs.praxa.io",
         "https://github.com/praxa-labs/praxa-benchmarks",
@@ -1105,6 +1169,12 @@ def validate_pdf() -> None:
     info = subprocess.run(["pdfinfo", str(PDF)], check=True, capture_output=True, text=True).stdout
     page_match = re.search(r"^Pages:\s+(\d+)$", info, flags=re.MULTILINE)
     require(page_match is not None and int(page_match.group(1)) >= 14, "PDF page count is unexpectedly low")
+    require(re.search(r"^JavaScript:\s+no$", info, flags=re.MULTILINE) is not None, "PDF contains JavaScript")
+    metadata = json.loads(ARXIV_METADATA.read_text(encoding="utf-8"))
+    require(
+        metadata["comments"].startswith(f"{page_match.group(1)} pages, "),
+        "arXiv comments page count differs from the generated PDF",
+    )
     with tempfile.TemporaryDirectory() as temp:
         text_path = Path(temp) / "paper.txt"
         subprocess.run(["pdftotext", str(PDF), str(text_path)], check=True)
@@ -1184,6 +1254,7 @@ def validate_docx() -> None:
 
 def validate_archive() -> None:
     require(ARXIV.stat().st_size > 100_000, "arXiv archive is unexpectedly small")
+    require(ARXIV.stat().st_size <= 50 * 1024 * 1024, "arXiv archive exceeds 50 MiB")
     with zipfile.ZipFile(ARXIV) as archive:
         names = archive.namelist()
         expected_names = sorted([
@@ -1193,6 +1264,10 @@ def validate_archive() -> None:
         ])
         require(names == expected_names, "arXiv archive members differ from the canonical source set")
         require(all(not name.startswith("/") and ".." not in Path(name).parts for name in names), "Unsafe archive path")
+        require(
+            all(re.fullmatch(r"[A-Za-z0-9._+\-/]+", name) is not None for name in names),
+            "arXiv archive contains an unsupported filename",
+        )
         require(archive.testzip() is None, "arXiv archive contains corrupt data")
         for name in names:
             require(archive.read(name) == (PAPER / name).read_bytes(), f"Stale arXiv archive member: {name}")
@@ -1215,12 +1290,12 @@ def validate_manifest() -> None:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     require(manifest["paper_title"] == TITLE, "Manifest title drift")
     require(manifest["publication_date"] == "2026-07-22", "Publication date drift")
-    require(manifest["revision_date"] == "2026-07-24", "Revision date drift")
-    require(manifest["publication_version"] == "1.3.0", "Publication version drift")
+    require(manifest["revision_date"] == "2026-07-27", "Revision date drift")
+    require(manifest["publication_version"] == "1.4.0", "Publication version drift")
     for path in (ROOT / "README.md", ROOT / "CITATION.cff", PAPER / "main.tex"):
         text = path.read_text(encoding="utf-8")
-        require("preprint-v1.3.0" in text, f"Release-tag drift: {path.relative_to(ROOT)}")
-        require("preprint-v1.2.0" not in text, f"Stale release tag: {path.relative_to(ROOT)}")
+        require("preprint-v1.4.0" in text, f"Release-tag drift: {path.relative_to(ROOT)}")
+        require("preprint-v1.3.0" not in text, f"Stale release tag: {path.relative_to(ROOT)}")
     tectonic_match = re.fullmatch(r"tectonic (\d+)\.(\d+)(?:\.(\d+))?", manifest["tools"]["tectonic"])
     require(tectonic_match is not None, "Malformed Tectonic version metadata")
     tectonic_version = tuple(int(part or 0) for part in tectonic_match.groups())
@@ -1242,6 +1317,7 @@ def validate_manifest() -> None:
     require(font["family"] == "DejaVu Sans" and re.fullmatch(r"[0-9a-f]{64}", font["sha256"]), "Figure font identity missing")
     required_sources = {
         "paper/requirements-publication.lock.txt",
+        "paper/arxiv-metadata.json",
         "paper/PIPELINE-IMPROVEMENT-ROADMAP.md",
         "paper/scripts/build_figures.py",
         "paper/scripts/build_publication.py",
@@ -1268,8 +1344,13 @@ def validate_manifest() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-only", action="store_true")
+    parser.add_argument(
+        "--submission-ready",
+        action="store_true",
+        help="require an author-selected arXiv license and explicit author confirmations",
+    )
     args = parser.parse_args()
-    validate_source()
+    validate_source(submission_ready=args.submission_ready)
     if not args.source_only:
         for path in (PDF, DOCX, ARXIV, MANIFEST):
             require(path.exists(), f"Missing generated artifact: {path.relative_to(ROOT)}")

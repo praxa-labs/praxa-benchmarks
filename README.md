@@ -4,19 +4,19 @@ This repository publishes reviewed, redacted Praxa benchmark methods and evidenc
 It contains the public artifact package for the following preprint:
 
 > Stefan Creadore. **From Proposal to Verified Effect: Praxa, an Evidence-Bound
-> Harness for Governed AI Agent Execution.** Praxa Labs, July 22, 2026; revised July 24, 2026.
+> Harness for Governed AI Agent Execution.** Praxa Labs, July 22, 2026; revised July 27, 2026.
 
 ## Read the preprint
 
-- [Release and checksums](https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.3.0)
-- [LaTeX source](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.3.0/paper/main.tex)
-- [PDF](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.3.0/praxa-harness-preprint.pdf)
-- [DOCX](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.3.0/praxa-harness-preprint.docx)
-- [arXiv source archive](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.3.0/praxa-harness-arxiv-source.zip)
-- [Reviewed aggregate evidence](https://github.com/praxa-labs/praxa-benchmarks/tree/preprint-v1.3.0/paper/data)
-- [Frozen confirmatory protocols](https://github.com/praxa-labs/praxa-benchmarks/tree/preprint-v1.3.0/paper/protocols)
-- [Pipeline improvement roadmap](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.3.0/paper/PIPELINE-IMPROVEMENT-ROADMAP.md)
-- [Reproducibility and build instructions](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.3.0/paper/README.md)
+- [Release and checksums](https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.4.0)
+- [LaTeX source](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.4.0/paper/main.tex)
+- [PDF](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.4.0/praxa-harness-preprint.pdf)
+- [DOCX](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.4.0/praxa-harness-preprint.docx)
+- [arXiv source archive](https://github.com/praxa-labs/praxa-benchmarks/releases/download/preprint-v1.4.0/praxa-harness-arxiv-source.zip)
+- [Reviewed aggregate evidence](https://github.com/praxa-labs/praxa-benchmarks/tree/preprint-v1.4.0/paper/data)
+- [Frozen confirmatory protocols](https://github.com/praxa-labs/praxa-benchmarks/tree/preprint-v1.4.0/paper/protocols)
+- [Pipeline improvement roadmap](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.4.0/paper/PIPELINE-IMPROVEMENT-ROADMAP.md)
+- [Reproducibility and build instructions](https://github.com/praxa-labs/praxa-benchmarks/blob/preprint-v1.4.0/paper/README.md)
 
 The paper reports four deliberately separate evidence lanes:
 
@@ -102,6 +102,6 @@ binding where applicable, metric definition, limitations, and evidence class.
   howpublished = {Praxa Labs preprint},
   year         = {2026},
   month        = jul,
-  url          = {https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.3.0}
+  url          = {https://github.com/praxa-labs/praxa-benchmarks/releases/tag/preprint-v1.4.0}
 }
 ```

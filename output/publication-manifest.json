@@ -4,9 +4,9 @@
   "author": "Stefan Creadore",
   "affiliation": "Praxa Labs",
   "publication_date": "2026-07-22",
-  "revision_date": "2026-07-24",
-  "publication_version": "1.3.0",
-  "reproducibility_epoch_utc": "2026-07-24T12:00:00+00:00",
+  "revision_date": "2026-07-27",
+  "publication_version": "1.4.0",
+  "reproducibility_epoch_utc": "2026-07-27T04:00:00+00:00",
   "tools": {
     "tectonic": "tectonic 0.15.0",
     "pandoc": "pandoc 3.10",
@@ -39,24 +39,28 @@
   },
   "sources": {
     "README.md": {
-      "sha256": "a3fc972b9d1b6e412ca01cac929a1e141db1c2353e76b8ca18064883a0777ef5",
+      "sha256": "0f6dd784a3e36d88c7d2a3c61b0b884fe6b26c137dba77f6ba7eafe4103b764c",
       "bytes": 6608
     },
     "CITATION.cff": {
-      "sha256": "d8f2fe1f86dcf477273bdb86a5290325f3239f8ec09deff4c11c44dfbac57b04",
+      "sha256": "7c2feaed3c23baac22d0bb5e9ce4a90851abe70c90781f58ea5204901b2ac2aa",
       "bytes": 932
     },
     "paper/README.md": {
-      "sha256": "0976286b2b24a7691c30a27196d76c095383ee032c2d32ff86c5ba645ee70500",
-      "bytes": 6892
+      "sha256": "ff86995c9ce9ec25cf0a558b3ec58f99367fd3cbb358742ade1b30f78b1e42a3",
+      "bytes": 7550
+    },
+    "paper/arxiv-metadata.json": {
+      "sha256": "ef4d57e6dcd5fed6348a04d3f2241cfd45acf61caf091d5261a7c74a83d56c21",
+      "bytes": 2626
     },
     "paper/PIPELINE-IMPROVEMENT-ROADMAP.md": {
       "sha256": "f21ca3446020548b4e713a8ce4c78feb8ea784cd966835c5a5f49ecadcf125cd",
       "bytes": 11554
     },
     "paper/main.tex": {
-      "sha256": "f653b080dd00bb468c58da8e1a7a8cca62854393ab5cc348355f02a72aeb0f0d",
-      "bytes": 94717
+      "sha256": "b72c3081a48ce7344ca59533ef2ab8c0e677428a138e129c88060409a80f636c",
+      "bytes": 93296
     },
     "paper/references.bib": {
       "sha256": "3dd16eb49eb39b8257f5a545fac5fe34a3ef28627a577ca12fbebb30389a408d",
@@ -167,8 +171,8 @@
       "bytes": 20196
     },
     "paper/scripts/build_publication.py": {
-      "sha256": "41040d414d661718f2b9722977feb267682adcc5a311cb5f77901d4cfade8dd4",
-      "bytes": 8346
+      "sha256": "d35d76650d3dba4584270e150afa01a229e9c51f4db2f246cc309dabb33825a4",
+      "bytes": 8382
     },
     "paper/scripts/finish_docx.py": {
       "sha256": "7b4339d3501df1001880eff2bc0db274921fd6dfa22e81a72aab5dec6c3d29a7",
@@ -179,8 +183,8 @@
       "bytes": 2052
     },
     "paper/scripts/validate_publication.py": {
-      "sha256": "164be3a25bc1fcfc00382f59c236c7788525367fb3a964abe735d75b9c5cca61",
-      "bytes": 63422
+      "sha256": "a3f0d59258848d070af220a2cc74cc532148164cc98bec73d8728625b05ccbc3",
+      "bytes": 67614
     },
     "paper/figures/architecture.pdf": {
       "sha256": "942ea6b9c8ca47d4c385ea27940653deba81fcc86deb35281d7f8d85b7c75326",
@@ -217,16 +221,16 @@
   },
   "artifacts": {
     "output/pdf/praxa-harness-preprint.pdf": {
-      "sha256": "153b353bf058fb5023f5d3f67382d65fd94fee9b5788733cf8fa01a5e3db38fb",
-      "bytes": 349508
+      "sha256": "1af2a38a17d3cab2e12ebd45a15828bc877b03f560f74d22f43dc3b4e9d9a2a9",
+      "bytes": 348300
     },
     "output/doc/praxa-harness-preprint.docx": {
-      "sha256": "abbc13eca445fa50f4d9288f890576291ef843c6ee00d32b27cff32a6585502d",
-      "bytes": 229500
+      "sha256": "2881d0978f80bb7f0ecd3db62387d207b957ace150ed481c8a65df7338596385",
+      "bytes": 228167
     },
     "output/arxiv/praxa-harness-arxiv-source.zip": {
-      "sha256": "6361d7303dd41f0aec64075e87b6c50c961775b04d720d1445edd64548528a8f",
-      "bytes": 202329
+      "sha256": "a9bd77aa22d962accf28ef00abe4351cd85682370a31a20d4fba86c64af97f84",
+      "bytes": 201766
     }
   }
 }
